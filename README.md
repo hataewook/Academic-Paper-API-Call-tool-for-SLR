@@ -1,6 +1,6 @@
 # Postmetaverse SLR
 
-메타버스/포스트 메타버스 관련 systematic literature review(SLR)를 위한 문헌 검색 파이프라인입니다.  
+systematic literature review(SLR)를 위한 문헌 검색 파이프라인입니다.  
 공통 검색식을 DB별 문법으로 변환하고, 여러 학술 DB 결과를 CSV로 수집한 뒤 중복 제거된 `merge.csv`를 만듭니다.
 
 ## 구성
