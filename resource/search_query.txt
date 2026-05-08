@@ -1,56 +1,25 @@
 (
   (
     (
-      "metaverse*" OR "meta-verse*" OR "post-metaverse*" OR "post metaverse*" OR
-      "3D web" OR
-      "virtual world*" OR "3D virtual world*" OR "online world*" OR
-      "immersive visualization environment*" OR
-      "Activeworlds" OR "Solipsis" OR "meta-situational tracker" OR
-      "augmented duality" OR "Meta-Objects" OR "second life" OR
-      "spatial computing" OR "digital twin*" OR "extended reality"
+      "bio*"
     )
     AND
     (
-      "build" OR "roadmap" OR "pathway*" OR "privacy" OR "security" OR "regulat*" OR
-      "architecture" OR "decentralized" OR "interoperable" OR "open challenge*" OR
-      "taxonomy" OR "component*" OR "application*" OR "framework" OR "definition" OR "define" OR
-      "meta-synthesis" OR "review" OR "survey" OR "bibliometric" OR "content analysis" OR
-      "research agenda" OR "future direction*" OR "future possibilit*" OR "state-of-the-art" OR "standard system" OR
-      "sustainability" OR "social good" OR "social construction" OR "human culture" OR "civilization" OR
-      "communication*" OR "networking" OR "edge-enabled" OR "computer vision" OR
-      "generative artificial intelligence" OR "artificial intelligence" OR HCI OR
-      "education" OR "learning" OR "university" OR "campus" OR "student*" OR "multilingual" OR
-      "museum" OR "exhibition*" OR "beacon*" OR HMD* OR
-      "retail*" OR "e-commerce" OR ecommerce OR "consumer*" OR "marketing" OR "fashion" OR "brand innovation" OR
-      "avatar*" OR "platform*" OR "ecosystem*" OR
-      "geography" OR "social interaction" OR "learner articulation" OR "visualizing"
+      "survey*"
     )
   )
   OR
   (
     (
-      "virtual environment*" OR "immersive environment*" OR
-      "virtual reality" OR "augmented reality" OR "virtual object*"
+      "virtual environment*"
     )
     AND
     (
-      "metaverse*" OR "meta-verse*" OR "post-metaverse*" OR
-      "virtual world*" OR "3D virtual world*" OR "online world*" OR
-      "avatar*" OR "spatial computing" OR "digital twin*" OR "extended reality" OR
-      "social VR" OR "social virtual reality" OR
-      "virtual community" OR "online world" OR
-      "second life" OR "Activeworlds" OR "Solipsis"
+      "virtual world*"
     )
   )
 )
 NOT
 (
-  "stock price" OR "share price" OR ETF OR "job posting" OR "press release" OR
-  "market report" OR "market size" OR "trailer" OR "movie review" OR "game review" OR "bio*" OR
-  healthcare OR medical OR medicine OR surgery OR tourism OR "real estate" OR
-  "industrial metaverse" OR "smart city" OR
-  "autonomous vehicle*" OR "self-driving" OR
-  "supply chain" OR "logistics" OR
-  "seismic" OR "geotechnical" OR
-  "switched reluctance" OR "torque ripple" OR "power converter"
+  "stock price"
 )
