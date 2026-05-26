@@ -1,0 +1,98 @@
+
+======================================================================
+[1/9] export_db_queries.py
+command: C:\Users\user\anaconda3\python.exe C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\scripts\export_db_queries.py --start-year 2020 --end-year 2024
+----------------------------------------------------------------------
+generated_at: 2026-05-26T12:18:01+09:00
+year_range: 2020-2024
+
+[original_query]
+( "metaverse*" OR "post-metaverse" OR "post metaverse" OR "next-generation metaverse" OR "immersive internet" OR "spatial internet" OR "virtual universe" OR "3D virtual environment*" )
+
+[scopus]
+TITLE-ABS-KEY(( "metaverse*" OR "post-metaverse" OR "post metaverse" OR "next-generation metaverse" OR "immersive internet" OR "spatial internet" OR "virtual universe" OR "3D virtual environment*" )) AND PUBYEAR > 2019 AND PUBYEAR < 2025
+
+[wos]
+TS=(( "metaverse*" OR "post-metaverse" OR "post metaverse" OR "next-generation metaverse" OR "immersive internet" OR "spatial internet" OR "virtual universe" OR "3D virtual environment*" )) AND PY=(2020-2024)
+
+[ieee]
+( "All Metadata":"metaverse*" OR "All Metadata":"post-metaverse" OR "All Metadata":"post metaverse" OR "All Metadata":"next-generation metaverse" OR "All Metadata":"immersive internet" OR "All Metadata":"spatial internet" OR "All Metadata":"virtual universe" OR "All Metadata":"3D virtual environment*" )
+
+[ieee_filter]
+Publication Year: 2020-2024
+
+[springer]
+(( "metaverse*" OR "post-metaverse" OR "post metaverse" OR "next-generation metaverse" OR "immersive internet" OR "spatial internet" OR "virtual universe" OR "3D virtual environment*" )) AND year:2020-2024
+
+[sciencedirect]
+(( "metaverse*" OR "post-metaverse" OR "post metaverse" OR "next-generation metaverse" OR "immersive internet" OR "spatial internet" OR "virtual universe" OR "3D virtual environment*" )) AND PUB-DATE > 2019 AND PUB-DATE < 2025
+
+[dblp]
+metaverse
+post metaverse
+next generation metaverse
+immersive internet
+spatial internet
+virtual universe
+3D virtual environment
+
+[dblp_filter]
+Run each DBLP query separately, then filter exported results by year: 2020-2024
+
+[crossref]
+metaverse
+post metaverse
+next generation metaverse
+immersive internet
+spatial internet
+virtual universe
+3D virtual environment
+
+[crossref_filter]
+filter=from-pub-date:2020-01-01,until-pub-date:2024-12-31
+Run each CrossRef query separately as `query.bibliographic=<term>` with the filter above, then merge the JSON responses.
+
+[crossref_example]
+https://api.crossref.org/works?query.bibliographic=metaverse&filter=from-pub-date:2020-01-01,until-pub-date:2024-12-31&rows=20
+
+[semanticscholar]
+( "metaverse*" | "post-metaverse" | "post metaverse" | "next-generation metaverse" | "immersive internet" | "spatial internet" | "virtual universe" | "3D virtual environment*" )
+
+[semanticscholar_filter]
+endpoint=https://api.semanticscholar.org/graph/v1/paper/search/bulk
+year=2020-2024
+fields=paperId,externalIds,title,abstract,authors,venue,journal,year,publicationDate,publicationTypes,fieldsOfStudy,citationCount,influentialCitationCount,referenceCount,isOpenAccess,openAccessPdf,url
+Send the bulk Boolean query above as the `query` param; paginate via the `token` field in the response (cursor-style).
+
+[semanticscholar_example]
+https://api.semanticscholar.org/graph/v1/paper/search/bulk?query=%28%20%22metaverse%2A%22%20%7C%20%22post-metaverse%22%20%7C%20%22post%20metaverse%22%20%7C%20%22next-generation%20metaverse%22%20%7C%20%22immersive%20internet%22%20%7C%20%22spatial%20internet%22%20%7C%20%22virtual%20universe%22%20%7C%20%223D%20virtual%20environment%2A%22%20%29&year=2020-2024&fields=title,authors,year,venue,citationCount
+
+[acm]
+AllField:(( "metaverse*" OR "post-metaverse" OR "post metaverse" OR "next-generation metaverse" OR "immersive internet" OR "spatial internet" OR "virtual universe" OR "3D virtual environment*" ))
+
+[mdpi]
+(( "metaverse*" OR "post-metaverse" OR "post metaverse" OR "next-generation metaverse" OR "immersive internet" OR "spatial internet" OR "virtual universe" OR "3D virtual environment*" )) AND (2020 OR 2021 OR 2022 OR 2023 OR 2024)
+
+[iso]
+(( "metaverse*" OR "post-metaverse" OR "post metaverse" OR "next-generation metaverse" OR "immersive internet" OR "spatial internet" OR "virtual universe" OR "3D virtual environment*" )) AND (2020 OR 2021 OR 2022 OR 2023 OR 2024)
+
+Saved to: C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\query\20260526_121801.txt
+exit=0
+
+======================================================================
+[2/9] search_scopus.py
+command: C:\Users\user\anaconda3\python.exe C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\scripts\search_scopus.py --outdir results2 --max-results 10
+----------------------------------------------------------------------
+Query source: C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\query\20260526_121801.txt
+Query: TITLE-ABS-KEY(( "metaverse*" OR "post-metaverse" OR "post metaverse" OR "next-generation metaverse" OR "immersive internet" OR "spatial internet" OR "virtual universe" OR "3D virtual environment*" )) AND PUBYEAR > 2019 AND PUBYEAR < 2025
+View:  STANDARD   Count/page: 25   Output: C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\results2\scopus.csv
+Total results reported by Scopus: 8532
+  page start=0 got=10 kept=10 total_collected=10
+
+Wrote 10 rows to C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\results2\scopus.csv
+exit=0
+
+======================================================================
+[3/9] search_springer.py
+command: C:\Users\user\anaconda3\python.exe C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\scripts\search_springer.py --outdir results2 --max-results 10
+----------------------------------------------------------------------

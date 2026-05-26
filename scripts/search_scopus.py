@@ -113,9 +113,10 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     )
     parser.add_argument(
         "--view",
-        default="STANDARD",
+        default="COMPLETE",
         choices=["STANDARD", "COMPLETE"],
-        help="Scopus result view. COMPLETE requires institutional access.",
+        help="Scopus result view. COMPLETE includes abstracts but requires institutional access "
+             "(e.g. KAIST IP or SCOPUS_INST_TOKEN). Use STANDARD off-network without InstToken.",
     )
     parser.add_argument("--count", type=int, default=25, help="Results per page (max 25 STANDARD, 25 COMPLETE).")
     parser.add_argument("--max-results", type=int, default=0, help="Stop after N results (0 = all).")

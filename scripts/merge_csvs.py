@@ -50,6 +50,42 @@ CSV_FIELDS = [
     "matched_terms",
 ]
 
+# Final merge.csv presentation: the six headline columns up front in display
+# names, with the remaining snake_case fields preserved in schema order behind.
+MERGE_OUTPUT_ORDER = [
+    "source_db",
+    "title",
+    "authors",
+    "year",
+    "doi",
+    "abstract",
+    "db_id",
+    "first_author",
+    "venue",
+    "document_type",
+    "publication_date",
+    "volume",
+    "issue",
+    "pages",
+    "issn",
+    "publisher",
+    "language",
+    "cited_by_count",
+    "is_open_access",
+    "keywords",
+    "url",
+    "matched_terms",
+]
+
+MERGE_DISPLAY_NAMES = {
+    "source_db": "DB Source",
+    "title": "Title",
+    "authors": "Author(s)",
+    "year": "Year",
+    "doi": "DOI",
+    "abstract": "Abstract",
+}
+
 ACCUMULATING_FIELDS = {"source_db", "db_id", "matched_terms"}
 
 
@@ -200,12 +236,16 @@ def read_rows(path: Path) -> Iterable[dict[str, str]]:
 
 def write_csv(rows: Iterable[dict[str, str]], output_path: Path) -> int:
     output_path.parent.mkdir(parents=True, exist_ok=True)
+    headers = [MERGE_DISPLAY_NAMES.get(k, k) for k in MERGE_OUTPUT_ORDER]
     count = 0
     with output_path.open("w", encoding="utf-8-sig", newline="") as fh:
-        writer = csv.DictWriter(fh, fieldnames=CSV_FIELDS, quoting=csv.QUOTE_ALL)
-        writer.writeheader()
+        writer = csv.writer(fh, quoting=csv.QUOTE_ALL)
+        writer.writerow(headers)
         for row in rows:
-            writer.writerow({k: (row.get(k) or "").replace("\r\n", " ").replace("\n", " ").strip() for k in CSV_FIELDS})
+            writer.writerow([
+                (row.get(k) or "").replace("\r\n", " ").replace("\n", " ").strip()
+                for k in MERGE_OUTPUT_ORDER
+            ])
             count += 1
     return count
 

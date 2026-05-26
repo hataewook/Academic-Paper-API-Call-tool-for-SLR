@@ -1,0 +1,233 @@
+
+======================================================================
+[1/9] export_db_queries.py
+command: C:\Users\user\anaconda3\python.exe C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\scripts\export_db_queries.py --start-year 2020 --end-year 2026
+----------------------------------------------------------------------
+generated_at: 2026-05-26T12:20:26+09:00
+year_range: 2020-2026
+
+[original_query]
+( "metaverse*" OR "post-metaverse" OR "post metaverse" OR "next-generation metaverse" OR "immersive internet" OR "spatial internet" OR "virtual universe" OR "3D virtual environment*" )
+
+[scopus]
+TITLE-ABS-KEY(( "metaverse*" OR "post-metaverse" OR "post metaverse" OR "next-generation metaverse" OR "immersive internet" OR "spatial internet" OR "virtual universe" OR "3D virtual environment*" )) AND PUBYEAR > 2019 AND PUBYEAR < 2027
+
+[wos]
+TS=(( "metaverse*" OR "post-metaverse" OR "post metaverse" OR "next-generation metaverse" OR "immersive internet" OR "spatial internet" OR "virtual universe" OR "3D virtual environment*" )) AND PY=(2020-2026)
+
+[ieee]
+( "All Metadata":"metaverse*" OR "All Metadata":"post-metaverse" OR "All Metadata":"post metaverse" OR "All Metadata":"next-generation metaverse" OR "All Metadata":"immersive internet" OR "All Metadata":"spatial internet" OR "All Metadata":"virtual universe" OR "All Metadata":"3D virtual environment*" )
+
+[ieee_filter]
+Publication Year: 2020-2026
+
+[springer]
+(( "metaverse*" OR "post-metaverse" OR "post metaverse" OR "next-generation metaverse" OR "immersive internet" OR "spatial internet" OR "virtual universe" OR "3D virtual environment*" )) AND year:2020-2026
+
+[sciencedirect]
+(( "metaverse*" OR "post-metaverse" OR "post metaverse" OR "next-generation metaverse" OR "immersive internet" OR "spatial internet" OR "virtual universe" OR "3D virtual environment*" )) AND PUB-DATE > 2019 AND PUB-DATE < 2027
+
+[dblp]
+metaverse
+post metaverse
+next generation metaverse
+immersive internet
+spatial internet
+virtual universe
+3D virtual environment
+
+[dblp_filter]
+Run each DBLP query separately, then filter exported results by year: 2020-2026
+
+[crossref]
+metaverse
+post metaverse
+next generation metaverse
+immersive internet
+spatial internet
+virtual universe
+3D virtual environment
+
+[crossref_filter]
+filter=from-pub-date:2020-01-01,until-pub-date:2026-12-31
+Run each CrossRef query separately as `query.bibliographic=<term>` with the filter above, then merge the JSON responses.
+
+[crossref_example]
+https://api.crossref.org/works?query.bibliographic=metaverse&filter=from-pub-date:2020-01-01,until-pub-date:2026-12-31&rows=20
+
+[semanticscholar]
+( "metaverse*" | "post-metaverse" | "post metaverse" | "next-generation metaverse" | "immersive internet" | "spatial internet" | "virtual universe" | "3D virtual environment*" )
+
+[semanticscholar_filter]
+endpoint=https://api.semanticscholar.org/graph/v1/paper/search/bulk
+year=2020-2026
+fields=paperId,externalIds,title,abstract,authors,venue,journal,year,publicationDate,publicationTypes,fieldsOfStudy,citationCount,influentialCitationCount,referenceCount,isOpenAccess,openAccessPdf,url
+Send the bulk Boolean query above as the `query` param; paginate via the `token` field in the response (cursor-style).
+
+[semanticscholar_example]
+https://api.semanticscholar.org/graph/v1/paper/search/bulk?query=%28%20%22metaverse%2A%22%20%7C%20%22post-metaverse%22%20%7C%20%22post%20metaverse%22%20%7C%20%22next-generation%20metaverse%22%20%7C%20%22immersive%20internet%22%20%7C%20%22spatial%20internet%22%20%7C%20%22virtual%20universe%22%20%7C%20%223D%20virtual%20environment%2A%22%20%29&year=2020-2026&fields=title,authors,year,venue,citationCount
+
+[acm]
+AllField:(( "metaverse*" OR "post-metaverse" OR "post metaverse" OR "next-generation metaverse" OR "immersive internet" OR "spatial internet" OR "virtual universe" OR "3D virtual environment*" ))
+
+[mdpi]
+(( "metaverse*" OR "post-metaverse" OR "post metaverse" OR "next-generation metaverse" OR "immersive internet" OR "spatial internet" OR "virtual universe" OR "3D virtual environment*" )) AND (2020 OR 2021 OR 2022 OR 2023 OR 2024 OR 2025 OR 2026)
+
+[iso]
+(( "metaverse*" OR "post-metaverse" OR "post metaverse" OR "next-generation metaverse" OR "immersive internet" OR "spatial internet" OR "virtual universe" OR "3D virtual environment*" )) AND (2020 OR 2021 OR 2022 OR 2023 OR 2024 OR 2025 OR 2026)
+
+Saved to: C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\query\20260526_122026.txt
+exit=0
+
+======================================================================
+[2/9] search_scopus.py
+command: C:\Users\user\anaconda3\python.exe C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\scripts\search_scopus.py --outdir results_test --max-results 10
+----------------------------------------------------------------------
+Query source: C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\query\20260526_122026.txt
+Query: TITLE-ABS-KEY(( "metaverse*" OR "post-metaverse" OR "post metaverse" OR "next-generation metaverse" OR "immersive internet" OR "spatial internet" OR "virtual universe" OR "3D virtual environment*" )) AND PUBYEAR > 2019 AND PUBYEAR < 2027
+View:  STANDARD   Count/page: 25   Output: C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\results_test\scopus.csv
+Total results reported by Scopus: 13386
+  page start=0 got=10 kept=10 total_collected=10
+
+Wrote 10 rows to C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\results_test\scopus.csv
+exit=0
+
+======================================================================
+[3/9] search_springer.py
+command: C:\Users\user\anaconda3\python.exe C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\scripts\search_springer.py --outdir results_test --max-results 10
+----------------------------------------------------------------------
+Using API key from: $SPRINGER_META_API_KEY
+Stripped premium-only year filter from query: ['AND year:2020-2026'] (applying year range client-side instead)
+Query source: C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\query\20260526_122026.txt
+Query: (( "metaverse*" OR "post-metaverse" OR "post metaverse" OR "next-generation metaverse" OR "immersive internet" OR "spatial internet" OR "virtual universe" OR "3D virtual environment*" ))
+Endpoint: meta_v1 (https://api.springernature.com/meta/v1/json)
+Client-side year filter: 2020-2026
+Page size: 25   Output: C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\results_test\springer.csv
+Total results reported by Springer: 22580
+  page s=1 got=10 kept=10 skipped_year=0 total_collected=10
+
+Wrote 10 rows to C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\results_test\springer.csv
+exit=0
+
+======================================================================
+[4/9] search_crossref.py
+command: C:\Users\user\anaconda3\python.exe C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\scripts\search_crossref.py --outdir results_test --max-results 10
+----------------------------------------------------------------------
+Polite pool: postmetaverse-slr/1.0 (mailto:)
+Query source: C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\query\20260526_122026.txt
+Terms (7): ['metaverse', 'post metaverse', 'next generation metaverse', 'immersive internet', 'spatial internet', 'virtual universe', '3D virtual environment']
+Filter: from-pub-date:2020-01-01,until-pub-date:2026-12-31
+Output: C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\results_test\crossref.csv
+
+[metaverse] starting
+  total-results: 17672
+  page got=1000 new_unique=10 skipped_exclusion=0 term_collected=10 merged_total=10
+
+Wrote 10 unique rows to C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\results_test\crossref.csv (total skipped by exclusion filter: 0)
+exit=0
+
+======================================================================
+[5/9] search_semanticscholar.py
+command: C:\Users\user\anaconda3\python.exe C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\scripts\search_semanticscholar.py --outdir results_test --max-results 10
+----------------------------------------------------------------------
+Endpoint: https://api.semanticscholar.org/graph/v1/paper/search/bulk
+Query source: C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\query\20260526_122026.txt
+Query: ( "metaverse*" | "post-metaverse" | "post metaverse" | "next-generation metaverse" | "immersive internet" | "spatial internet" | "virtual universe" | "3D virtual environment*" )
+Year filter: 2020-2026
+API key: (provided)
+Output: C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\results_test\semanticscholar.csv
+total reported by Semantic Scholar: 14655
+  page got=1000 new_unique=10 collected_total=10
+
+Wrote 10 rows to C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\results_test\semanticscholar.csv
+exit=0
+
+======================================================================
+[6/9] search_dblp.py
+command: C:\Users\user\anaconda3\python.exe C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\scripts\search_dblp.py --outdir results_test --max-results 10
+----------------------------------------------------------------------
+Query source: C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\query\20260526_122026.txt
+Terms (7): ['metaverse', 'post metaverse', 'next generation metaverse', 'immersive internet', 'spatial internet', 'virtual universe', '3D virtual environment']
+Year filter: 2020-2026
+Output: C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\results_test\dblp.csv
+
+[metaverse] starting
+  total: 3401
+  page f=0 got=1000 new_unique=10 skipped_year=0 skipped_exclusion=0 term_collected=10 merged_total=10
+
+Wrote 10 unique rows to C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\results_test\dblp.csv (total skipped by exclusion filter: 0)
+exit=0
+
+======================================================================
+[7/9] import_wos.py
+command: C:\Users\user\anaconda3\python.exe C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\scripts\import_wos.py --indir C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\resource\wos --outdir results_test
+----------------------------------------------------------------------
+Indir : C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\resource\wos
+Outdir: C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\results_test
+Inputs (1): ['wos_20260526_001.xlsx']
+  wos_20260526_001.xlsx                    rows=     3  new=     2  duplicates=    1
+
+Total rows read       : 3
+Duplicates removed    : 1
+Unique rows written   : 2  -> C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\results_test\wos.csv
+exit=0
+
+======================================================================
+[8/9] merge_csvs.py
+command: C:\Users\user\anaconda3\python.exe C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\scripts\merge_csvs.py --outdir results_test
+----------------------------------------------------------------------
+Outdir: C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\results_test
+Inputs: ['crossref.csv', 'dblp.csv', 'scopus.csv', 'semanticscholar.csv', 'springer.csv', 'wos.csv']
+  crossref.csv                   rows=    10  new=    10  merged_into_existing=    0
+  dblp.csv                       rows=    10  new=    10  merged_into_existing=    0
+  scopus.csv                     rows=    10  new=    10  merged_into_existing=    0
+  semanticscholar.csv            rows=    10  new=    10  merged_into_existing=    0
+  springer.csv                   rows=    10  new=    10  merged_into_existing=    0
+  wos.csv                        rows=     2  new=     2  merged_into_existing=    0
+
+Total rows read       : 52
+Duplicates removed    : 0
+Unique rows written   : 52  -> C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\results_test\merge.csv
+exit=0
+
+======================================================================
+[9/9] coverage_baseline.py
+command: C:\Users\user\anaconda3\python.exe C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\scripts\coverage_baseline.py --outdir results_test
+----------------------------------------------------------------------
+
+======================================================================
+Baseline rows   : 45
+Merge rows      : 52
+Matched         : 1 (2.22%)
+  by DOI        : 0
+  by title      : 1
+Unmatched       : 44
+======================================================================
+
+Matched (showing up to 20):
+  [1995] [title] How to build a metaverse
+
+Unmatched (showing up to 20):
+  [2001] Activeworlds: geography and social interaction in virtual reality
+  [2002] Towards visualizing HCI for immersive environments: the meta-situational tracker
+  [2004] Learner articulation in an immersive visualization environment
+  [2007] Metaverse roadmap: pathways to the 3D web
+  [2007] Privacy in the metaverse: Regulating a complex social construct in a virtual world
+  [2007] Video game technologies and virtual design: a study of virtual design teams in a metaverse
+  [2008] Solipsis: A decentralized architecture for virtual environments
+  [2008] Augmented duality: overlapping a metaverse with the real world
+  [2009] Retail spatial evolution: paving the way from traditional to metaverse retailing
+  [2009] Avatars, people, and virtual worlds: Foundations for research in metaverses
+  [2009] Opening the metaverse
+  [2009] Future evolution of virtual worlds as communication environments
+  [2010] Multilingual discussion in metaverse among students from the USA Korea and Japan
+  [2012] Towards to an open and interoperable virtual learning environment using Metaverse at Unive
+  [2013] 3D virtual worlds and the metaverse: Current status and future possibilities
+  [2017] Virtual consumerism: an exploration of e-commerce in the metaverse
+  [2017] Exploring the intersection of fashion marketing in the metaverse: leveraging artificial in
+  [2017] A content service deployment plan for metaverse museum exhibitions—Centering on the combin
+  [2018] The social metaverse: Battle for privacy
+  [2018] Metaverse marketing: Novel challenges, opportunities, and strategic approaches
+Baseline: C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\baseline.csv
+Merge   : C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\results_test\merge.csv
+exit=0

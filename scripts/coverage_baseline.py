@@ -56,11 +56,28 @@ def normalize_title(value: str) -> str:
     return re.sub(r"\s+", " ", title).strip()
 
 
+# merge.csv uses display names for its headline columns; map them back to the
+# snake_case keys used internally. baseline.csv (already snake_case) passes
+# through unchanged because none of its headers appear as a key here.
+MERGE_DISPLAY_TO_INTERNAL = {
+    "DB Source": "source_db",
+    "Title": "title",
+    "Author(s)": "authors",
+    "Year": "year",
+    "DOI": "doi",
+    "Abstract": "abstract",
+}
+
+
+def normalize_columns(row: dict[str, str]) -> dict[str, str]:
+    return {MERGE_DISPLAY_TO_INTERNAL.get(k, k): v for k, v in row.items()}
+
+
 def read_rows(path: Path) -> list[dict[str, str]]:
     if not path.exists():
         raise SystemExit(f"File not found: {path}")
     with path.open(encoding="utf-8-sig", newline="") as fh:
-        return list(csv.DictReader(fh))
+        return [normalize_columns(r) for r in csv.DictReader(fh)]
 
 
 def build_merge_indices(rows: list[dict[str, str]]) -> tuple[set[str], set[str]]:

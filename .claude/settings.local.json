@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python run_all.py results2)",
+      "Bash(python scripts/import_wos.py --help)",
+      "Bash(python scripts/import_wos.py --outdir results2)",
+      "Bash(python -c ' *)"
+    ]
+  }
+}

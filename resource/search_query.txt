@@ -1,25 +1,17 @@
 (
-  (
-    (
-      "bio*"
-    )
-    AND
-    (
-      "survey*"
-    )
-  )
+  "metaverse*"
   OR
-  (
-    (
-      "virtual environment*"
-    )
-    AND
-    (
-      "virtual world*"
-    )
-  )
-)
-NOT
-(
-  "stock price"
+  "post-metaverse"
+  OR
+  "post metaverse"
+  OR
+  "next-generation metaverse"
+  OR
+  "immersive internet"
+  OR
+  "spatial internet"
+  OR
+  "virtual universe"
+  OR
+  "3D virtual environment*"
 )

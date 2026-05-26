@@ -96,6 +96,11 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         action="store_true",
         help="Disable client-side filtering against [crossref_exclusion_terms] from the query file.",
     )
+    parser.add_argument(
+        "--no-type-filter",
+        action="store_true",
+        help="Disable filtering of non-article CrossRef records (journal-issue, journal, proceedings, etc.).",
+    )
     parser.add_argument("--rows", type=int, default=1000, help="Records per request (CrossRef max 1000).")
     parser.add_argument("--max-per-term", type=int, default=0, help="Stop a term after N records (0 = all).")
     parser.add_argument("--max-results", type=int, default=0, help="Stop overall after N merged records (0 = all).")
@@ -190,6 +195,41 @@ def matches_exclusion(row: dict[str, str], exclusions: list[str]) -> bool:
         return False
     haystack = " ".join((row.get("title") or "", row.get("abstract") or "")).lower()
     return any(term.lower() in haystack for term in exclusions)
+
+
+# CrossRef item types that are not article-level publications. These are
+# indexed at the journal-issue, journal, proceedings, book-series, or report-series
+# level rather than as individual papers and pollute SLR results.
+NON_ARTICLE_CROSSREF_TYPES = frozenset({
+    "journal",
+    "journal-issue",
+    "journal-volume",
+    "book-series",
+    "book-set",
+    "proceedings",
+    "proceedings-series",
+    "report-series",
+    "standard-series",
+})
+
+
+def should_skip_crossref_item(item: dict[str, Any]) -> tuple[bool, str]:
+    """Return (skip, reason) for non-article CrossRef records.
+
+    Drops:
+      * items with no usable title (covers issue-level DOIs like ``10.x/m.v5i2``)
+      * items whose ``type`` is not an article-level publication
+    """
+    titles = item.get("title")
+    has_title = isinstance(titles, list) and any(
+        isinstance(t, str) and t.strip() for t in titles
+    )
+    if not has_title:
+        return True, "no_title"
+    item_type = str(item.get("type", "")).strip().lower()
+    if item_type in NON_ARTICLE_CROSSREF_TYPES:
+        return True, f"type={item_type}"
+    return False, ""
 
 
 def build_request(term: str, crossref_filter: str, rows: int, cursor: str) -> urllib.request.Request:
@@ -415,6 +455,8 @@ def run(args: argparse.Namespace) -> int:
     merged: dict[str, dict[str, str]] = {}
     rows = max(1, min(1000, args.rows))
     skipped_exclusion_total = 0
+    skipped_type_total = 0
+    skipped_type_reasons: dict[str, int] = {}
 
     for term in terms:
         if args.max_results and len(merged) >= args.max_results:
@@ -463,7 +505,16 @@ def run(args: argparse.Namespace) -> int:
                 break
 
             new_in_page = 0
+            skipped_type_in_page = 0
             for item in items:
+                if not args.no_type_filter:
+                    skip, reason = should_skip_crossref_item(item)
+                    if skip:
+                        skipped_type_in_page += 1
+                        skipped_type_total += 1
+                        skipped_type_reasons[reason] = skipped_type_reasons.get(reason, 0) + 1
+                        collected_for_term += 1
+                        continue
                 row = to_row(item, term)
                 if matches_exclusion(row, exclusions):
                     skipped_exclusion += 1
@@ -480,6 +531,7 @@ def run(args: argparse.Namespace) -> int:
 
             print(
                 f"  page got={len(items)} new_unique={new_in_page} "
+                f"skipped_type={skipped_type_in_page} "
                 f"skipped_exclusion={skipped_exclusion} "
                 f"term_collected={collected_for_term} merged_total={len(merged)}",
                 file=sys.stderr,
@@ -495,9 +547,13 @@ def run(args: argparse.Namespace) -> int:
     written = write_csv(merged.values(), csv_path)
     print(
         f"\nWrote {written} unique rows to {csv_path} "
-        f"(total skipped by exclusion filter: {skipped_exclusion_total})",
+        f"(skipped by exclusion filter: {skipped_exclusion_total}, "
+        f"skipped by type/title filter: {skipped_type_total})",
         file=sys.stderr,
     )
+    if skipped_type_reasons:
+        reason_summary = ", ".join(f"{r}={n}" for r, n in sorted(skipped_type_reasons.items()))
+        print(f"  type/title filter breakdown: {reason_summary}", file=sys.stderr)
     return 0
 
 

@@ -1,0 +1,237 @@
+
+======================================================================
+[1/9] export_db_queries.py
+command: C:\Users\user\anaconda3\python.exe C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\scripts\export_db_queries.py
+----------------------------------------------------------------------
+generated_at: 2026-05-26T11:39:13+09:00
+year_range: 1995-2026
+
+[original_query]
+( ( ( "bio*" ) AND ( "survey*" ) ) OR ( ( "virtual environment*" ) AND ( "virtual world*" ) ) ) NOT ( "stock price" )
+
+[scopus]
+TITLE-ABS-KEY(( ( ( "bio*" ) AND ( "survey*" ) ) OR ( ( "virtual environment*" ) AND ( "virtual world*" ) ) ) AND NOT ( "stock price" )) AND PUBYEAR > 1994 AND PUBYEAR < 2027
+
+[wos]
+TS=(( ( ( "bio*" ) AND ( "survey*" ) ) OR ( ( "virtual environment*" ) AND ( "virtual world*" ) ) ) NOT ( "stock price" )) AND PY=(1995-2026)
+
+[ieee]
+( ( ( "All Metadata":"bio*" ) AND ( "All Metadata":"survey*" ) ) OR ( ( "All Metadata":"virtual environment*" ) AND ( "All Metadata":"virtual world*" ) ) ) NOT ( "All Metadata":"stock price" )
+
+[ieee_filter]
+Publication Year: 1995-2026
+
+[springer]
+(( ( ( "bio*" ) AND ( "survey*" ) ) OR ( ( "virtual environment*" ) AND ( "virtual world*" ) ) ) NOT ( "stock price" )) AND year:1995-2026
+
+[sciencedirect]
+(( ( ( "bio*" ) AND ( "survey*" ) ) OR ( ( "virtual environment*" ) AND ( "virtual world*" ) ) ) NOT ( "stock price" )) AND PUB-DATE > 1994 AND PUB-DATE < 2027
+
+[dblp]
+bio
+survey
+virtual environment
+virtual world
+
+[dblp_filter]
+Run each DBLP query separately, then filter exported results by year: 1995-2026
+
+[dblp_exclusion_terms]
+# DBLP has no native NOT support: drop hits whose title/venue contains any of these terms client-side.
+stock price
+
+[crossref]
+bio
+survey
+virtual environment
+virtual world
+
+[crossref_filter]
+filter=from-pub-date:1995-01-01,until-pub-date:2026-12-31
+Run each CrossRef query separately as `query.bibliographic=<term>` with the filter above, then merge the JSON responses.
+
+[crossref_example]
+https://api.crossref.org/works?query.bibliographic=bio&filter=from-pub-date:1995-01-01,until-pub-date:2026-12-31&rows=20
+
+[crossref_exclusion_terms]
+# CrossRef query.bibliographic ignores NOT: drop hits whose title/abstract contains any of these terms client-side.
+stock price
+
+[semanticscholar]
+( ( ( "bio*" ) ( "survey*" ) ) | ( ( "virtual environment*" ) ( "virtual world*" ) ) ) -( "stock price" )
+
+[semanticscholar_filter]
+endpoint=https://api.semanticscholar.org/graph/v1/paper/search/bulk
+year=1995-2026
+fields=paperId,externalIds,title,abstract,authors,venue,journal,year,publicationDate,publicationTypes,fieldsOfStudy,citationCount,influentialCitationCount,referenceCount,isOpenAccess,openAccessPdf,url
+Send the bulk Boolean query above as the `query` param; paginate via the `token` field in the response (cursor-style).
+
+[semanticscholar_example]
+https://api.semanticscholar.org/graph/v1/paper/search/bulk?query=%28%20%28%20%28%20%22bio%2A%22%20%29%20%28%20%22survey%2A%22%20%29%20%29%20%7C%20%28%20%28%20%22virtual%20environment%2A%22%20%29%20%28%20%22virtual%20world%2A%22%20%29%20%29%20%29%20-%28%20%22stock%20price%22%20%29&year=1995-2026&fields=title,authors,year,venue,citationCount
+
+[acm]
+AllField:(( ( ( "bio*" ) AND ( "survey*" ) ) OR ( ( "virtual environment*" ) AND ( "virtual world*" ) ) ) NOT ( "stock price" ))
+
+[mdpi]
+(( ( ( "bio*" ) AND ( "survey*" ) ) OR ( ( "virtual environment*" ) AND ( "virtual world*" ) ) ) NOT ( "stock price" )) AND (1995 OR 1996 OR 1997 OR 1998 OR 1999 OR 2000 OR 2001 OR 2002 OR 2003 OR 2004 OR 2005 OR 2006 OR 2007 OR 2008 OR 2009 OR 2010 OR 2011 OR 2012 OR 2013 OR 2014 OR 2015 OR 2016 OR 2017 OR 2018 OR 2019 OR 2020 OR 2021 OR 2022 OR 2023 OR 2024 OR 2025 OR 2026)
+
+[iso]
+(( ( ( "bio*" ) AND ( "survey*" ) ) OR ( ( "virtual environment*" ) AND ( "virtual world*" ) ) ) NOT ( "stock price" )) AND (1995 OR 1996 OR 1997 OR 1998 OR 1999 OR 2000 OR 2001 OR 2002 OR 2003 OR 2004 OR 2005 OR 2006 OR 2007 OR 2008 OR 2009 OR 2010 OR 2011 OR 2012 OR 2013 OR 2014 OR 2015 OR 2016 OR 2017 OR 2018 OR 2019 OR 2020 OR 2021 OR 2022 OR 2023 OR 2024 OR 2025 OR 2026)
+
+Saved to: C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\query\20260526_113913.txt
+exit=0
+
+======================================================================
+[2/9] search_scopus.py
+command: C:\Users\user\anaconda3\python.exe C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\scripts\search_scopus.py --outdir results2 --max-results 10
+----------------------------------------------------------------------
+Query source: C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\query\20260526_113913.txt
+Query: TITLE-ABS-KEY(( ( ( "bio*" ) AND ( "survey*" ) ) OR ( ( "virtual environment*" ) AND ( "virtual world*" ) ) ) AND NOT ( "stock price" )) AND PUBYEAR > 1994 AND PUBYEAR < 2027
+View:  STANDARD   Count/page: 25   Output: C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\results2\scopus.csv
+Total results reported by Scopus: 305895
+  page start=0 got=10 kept=10 total_collected=10
+
+Wrote 10 rows to C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\results2\scopus.csv
+exit=0
+
+======================================================================
+[3/9] search_springer.py
+command: C:\Users\user\anaconda3\python.exe C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\scripts\search_springer.py --outdir results2 --max-results 10
+----------------------------------------------------------------------
+Using API key from: $SPRINGER_META_API_KEY
+Stripped premium-only year filter from query: ['AND year:1995-2026'] (applying year range client-side instead)
+Query source: C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\query\20260526_113913.txt
+Query: (( ( ( "bio*" ) AND ( "survey*" ) ) OR ( ( "virtual environment*" ) AND ( "virtual world*" ) ) ) NOT ( "stock price" ))
+Endpoint: meta_v1 (https://api.springernature.com/meta/v1/json)
+Client-side year filter: 1995-2026
+Page size: 25   Output: C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\results2\springer.csv
+Total results reported by Springer: 2393760
+  page s=1 got=10 kept=10 skipped_year=0 total_collected=10
+
+Wrote 10 rows to C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\results2\springer.csv
+exit=0
+
+======================================================================
+[4/9] search_crossref.py
+command: C:\Users\user\anaconda3\python.exe C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\scripts\search_crossref.py --outdir results2 --max-results 10
+----------------------------------------------------------------------
+Polite pool: postmetaverse-slr/1.0 (mailto:)
+Query source: C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\query\20260526_113913.txt
+Terms (4): ['bio', 'survey', 'virtual environment', 'virtual world']
+Exclusion terms (1): ['stock price']
+Filter: from-pub-date:1995-01-01,until-pub-date:2026-12-31
+Output: C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\results2\crossref.csv
+
+[bio] starting
+  total-results: 231385
+  page got=1000 new_unique=10 skipped_exclusion=0 term_collected=10 merged_total=10
+
+Wrote 10 unique rows to C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\results2\crossref.csv (total skipped by exclusion filter: 0)
+exit=0
+
+======================================================================
+[5/9] search_semanticscholar.py
+command: C:\Users\user\anaconda3\python.exe C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\scripts\search_semanticscholar.py --outdir results2 --max-results 10
+----------------------------------------------------------------------
+Endpoint: https://api.semanticscholar.org/graph/v1/paper/search/bulk
+Query source: C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\query\20260526_113913.txt
+Query: ( ( ( "bio*" ) ( "survey*" ) ) | ( ( "virtual environment*" ) ( "virtual world*" ) ) ) -( "stock price" )
+Year filter: 1995-2026
+API key: (provided)
+Output: C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\results2\semanticscholar.csv
+total reported by Semantic Scholar: 14009
+  page got=1000 new_unique=10 collected_total=10
+
+Wrote 10 rows to C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\results2\semanticscholar.csv
+exit=0
+
+======================================================================
+[6/9] search_dblp.py
+command: C:\Users\user\anaconda3\python.exe C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\scripts\search_dblp.py --outdir results2 --max-results 10
+----------------------------------------------------------------------
+Query source: C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\query\20260526_113913.txt
+Terms (4): ['bio', 'survey', 'virtual environment', 'virtual world']
+Exclusion terms (1): ['stock price']
+Year filter: 1995-2026
+Output: C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\results2\dblp.csv
+
+[bio] starting
+  total: 221791
+  page f=0 got=1000 new_unique=10 skipped_year=0 skipped_exclusion=0 term_collected=10 merged_total=10
+
+Wrote 10 unique rows to C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\results2\dblp.csv (total skipped by exclusion filter: 0)
+exit=0
+
+======================================================================
+[7/9] import_wos.py
+command: C:\Users\user\anaconda3\python.exe C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\scripts\import_wos.py --indir C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\resource\wos --outdir results2
+----------------------------------------------------------------------
+Indir : C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\resource\wos
+Outdir: C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\results2
+Inputs (1): ['wos_20260526_001.xlsx']
+  wos_20260526_001.xlsx                    rows=     3  new=     2  duplicates=    1
+
+Total rows read       : 3
+Duplicates removed    : 1
+Unique rows written   : 2  -> C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\results2\wos.csv
+exit=0
+
+======================================================================
+[8/9] merge_csvs.py
+command: C:\Users\user\anaconda3\python.exe C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\scripts\merge_csvs.py --outdir results2
+----------------------------------------------------------------------
+Outdir: C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\results2
+Inputs: ['crossref.csv', 'dblp.csv', 'scopus.csv', 'semanticscholar.csv', 'springer.csv', 'wos.csv']
+  crossref.csv                   rows=    10  new=    10  merged_into_existing=    0
+  dblp.csv                       rows=    10  new=    10  merged_into_existing=    0
+  scopus.csv                     rows=    10  new=    10  merged_into_existing=    0
+  semanticscholar.csv            rows=    10  new=    10  merged_into_existing=    0
+  springer.csv                   rows=    10  new=    10  merged_into_existing=    0
+  wos.csv                        rows=     2  new=     2  merged_into_existing=    0
+
+Total rows read       : 52
+Duplicates removed    : 0
+Unique rows written   : 52  -> C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\results2\merge.csv
+exit=0
+
+======================================================================
+[9/9] coverage_baseline.py
+command: C:\Users\user\anaconda3\python.exe C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\scripts\coverage_baseline.py --outdir results2
+----------------------------------------------------------------------
+
+======================================================================
+Baseline rows   : 45
+Merge rows      : 52
+Matched         : 1 (2.22%)
+  by DOI        : 0
+  by title      : 1
+Unmatched       : 44
+======================================================================
+
+Matched (showing up to 20):
+  [1995] [title] How to build a metaverse
+
+Unmatched (showing up to 20):
+  [2001] Activeworlds: geography and social interaction in virtual reality
+  [2002] Towards visualizing HCI for immersive environments: the meta-situational tracker
+  [2004] Learner articulation in an immersive visualization environment
+  [2007] Metaverse roadmap: pathways to the 3D web
+  [2007] Privacy in the metaverse: Regulating a complex social construct in a virtual world
+  [2007] Video game technologies and virtual design: a study of virtual design teams in a metaverse
+  [2008] Solipsis: A decentralized architecture for virtual environments
+  [2008] Augmented duality: overlapping a metaverse with the real world
+  [2009] Retail spatial evolution: paving the way from traditional to metaverse retailing
+  [2009] Avatars, people, and virtual worlds: Foundations for research in metaverses
+  [2009] Opening the metaverse
+  [2009] Future evolution of virtual worlds as communication environments
+  [2010] Multilingual discussion in metaverse among students from the USA Korea and Japan
+  [2012] Towards to an open and interoperable virtual learning environment using Metaverse at Unive
+  [2013] 3D virtual worlds and the metaverse: Current status and future possibilities
+  [2017] Virtual consumerism: an exploration of e-commerce in the metaverse
+  [2017] Exploring the intersection of fashion marketing in the metaverse: leveraging artificial in
+  [2017] A content service deployment plan for metaverse museum exhibitions—Centering on the combin
+  [2018] The social metaverse: Battle for privacy
+  [2018] Metaverse marketing: Novel challenges, opportunities, and strategic approaches
+Baseline: C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\baseline.csv
+Merge   : C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\results2\merge.csv
+exit=0

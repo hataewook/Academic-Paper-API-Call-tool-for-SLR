@@ -31,7 +31,7 @@ DEFAULT_SOURCES: tuple[str, ...] = (
 )
 
 DEFAULT_QUERY_FILE = "resource/search_query.txt"
-DEFAULT_START_YEAR = 1995
+DEFAULT_START_YEAR = 2018
 DEFAULT_END_YEAR = 2026
 
 
