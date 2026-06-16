@@ -37,6 +37,7 @@ import json
 import re
 import sys
 import time
+import http.client
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -234,9 +235,11 @@ def fetch_page(
                 last_error = exc
                 continue
             raise SystemExit(f"DBLP HTTP {exc.code}: {body[:500]}") from exc
-        except urllib.error.URLError as exc:
-            wait = min(2**attempt, 30)
-            print(f"  Network error on attempt {attempt}/{max_retries}: {exc}; sleeping {wait}s", file=sys.stderr)
+        except (urllib.error.URLError, http.client.HTTPException, OSError) as exc:
+            # DBLP throttles by resetting the connection mid-read (ConnectionResetError /
+            # RemoteDisconnected), which is an OSError, not a URLError -- catch it and back off.
+            wait = min(2**attempt, 60)
+            print(f"  Connection/network error on attempt {attempt}/{max_retries}: {exc}; sleeping {wait}s", file=sys.stderr)
             time.sleep(wait)
             last_error = exc
     raise SystemExit(f"Giving up after {max_retries} retries. Last error: {last_error}")
@@ -249,7 +252,8 @@ def retry_delay(exc: urllib.error.HTTPError, attempt: int) -> float:
             return max(1.0, float(retry_after))
         except ValueError:
             pass
-    return min(2**attempt, 60)
+    # DBLP rate-limits aggressively; back off longer (up to 120s) before giving up.
+    return min(2**attempt, 120)
 
 
 def hits_block(payload: dict[str, Any]) -> dict[str, Any]:

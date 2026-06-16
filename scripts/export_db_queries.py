@@ -301,14 +301,16 @@ def filter_block(
         block = [
             "[crossref_filter]",
             f"filter={crossref_filter}",
-            "Run each CrossRef query separately as `query.bibliographic=<term>` "
-            "with the filter above, then merge the JSON responses.",
+            "Run each CrossRef query separately as `query.title=<term>` "
+            "with the filter above, then merge the JSON responses. "
+            "(query.title restricts matching to the title field, avoiding the "
+            "full-text/all-metadata noise that query.bibliographic pulls in.)",
             "",
         ]
         if example_term:
             example_url = (
                 "https://api.crossref.org/works"
-                f"?query.bibliographic={urllib.parse.quote(example_term)}"
+                f"?query.title={urllib.parse.quote(example_term)}"
                 f"&filter={urllib.parse.quote(crossref_filter, safe=':,')}"
                 "&rows=20"
             )
@@ -318,7 +320,7 @@ def filter_block(
             block.extend(
                 [
                     "[crossref_exclusion_terms]",
-                    "# CrossRef query.bibliographic ignores NOT: drop hits whose title/abstract contains any of these terms client-side.",
+                    "# CrossRef query.title ignores NOT: drop hits whose title/abstract contains any of these terms client-side.",
                     *negatives,
                     "",
                 ]

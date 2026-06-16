@@ -88,6 +88,74 @@ MERGE_DISPLAY_NAMES = {
 
 ACCUMULATING_FIELDS = {"source_db", "db_id", "matched_terms"}
 
+# Citation coverage differs across DBs (CrossRef tends to undercount vs Scopus/
+# Semantic Scholar). Take the maximum reported count across the merged sources
+# rather than the first one seen.
+MAX_FIELDS = {"cited_by_count"}
+
+# --- Topic-anchor field filter (Stage-1 noise reduction) -------------------
+# Some DBs (Springer all-fields, CrossRef bibliographic) match the SLR anchor
+# terms in full text or peripheral metadata, pulling in papers that only mention
+# "metaverse" in passing or not at all (proceedings front-matter, generic 3D/5G
+# work). We keep a row only if a core anchor term appears in the title, author
+# keywords, or abstract -- which operationalises the exclusion criterion
+# "mentions metaverse as a term only". Core terms mirror resource/search_query.txt
+# ("metaverse*", "post-metaverse", "post metaverse", "next-generation metaverse"
+# all contain the substring "metaverse"); update both together if the query changes.
+CORE_ANCHOR_TERMS = ("metaverse", "immersive internet", "spatial internet", "virtual universe")
+CORE_ANCHOR_RE = re.compile("|".join(re.escape(t) for t in CORE_ANCHOR_TERMS), re.IGNORECASE)
+
+# --- Non-article junk filter (Stage-1 cleanup) -----------------------------
+# Drop entries that are not substantive papers: proceedings/book front-matter,
+# indexes, prefaces, editorial board pages, errata/corrigenda/retractions, and
+# whole-conference container records. Kept deliberately conservative (matched on
+# unambiguous title prefixes / container patterns) so in-scope reviews, editorials
+# with real content, and law/finance papers (e.g. "Copyright in the Metaverse")
+# are NOT removed.
+JUNK_TITLE_RE = re.compile(
+    r"^\s*\d*\s*(index|about the (editor|author)|front\s*matter|back\s*matter|"
+    r"table of contents|editorial board|list of (contributor|reviewer|figure|table)|"
+    r"preface|foreword|author index|subject index|keyword index|title page|"
+    r"guest editorial|erratum|corrigendum|retraction|withdrawn)\b",
+    re.IGNORECASE,
+)
+JUNK_TITLE_PREFIX_RE = re.compile(
+    r"^\s*(correction to|corrigendum to|retraction notice|retraction:|erratum to|withdrawal notice)",
+    re.IGNORECASE,
+)
+CONF_CONTAINER_RE = re.compile(
+    r"^\s*\d+(st|nd|rd|th)\s+(international|annual|ieee|acm|world|european|asian|national)\b"
+    r".{0,80}?\b(conference|congress|workshop|symposium|proceedings|colloquium)\b",
+    re.IGNORECASE,
+)
+JUNK_DOCTYPE_RE = re.compile(
+    r"\b(front[- ]?matter|back[- ]?matter|book[- ]?review|table of contents|"
+    r"erratum|corrigendum|retraction)\b",
+    re.IGNORECASE,
+)
+
+
+def has_topic_anchor(row: dict[str, str]) -> bool:
+    """True if a core anchor term appears in the title, keywords, or abstract."""
+    for field in ("title", "keywords", "abstract"):
+        if CORE_ANCHOR_RE.search(row.get(field, "") or ""):
+            return True
+    return False
+
+
+def is_non_article(row: dict[str, str]) -> bool:
+    """True for front-matter, indexes, errata, and whole-conference container records."""
+    title = (row.get("title") or "").strip()
+    if not title:
+        return True
+    if JUNK_TITLE_RE.search(title) or JUNK_TITLE_PREFIX_RE.search(title):
+        return True
+    if CONF_CONTAINER_RE.search(title):
+        return True
+    if JUNK_DOCTYPE_RE.search(row.get("document_type") or ""):
+        return True
+    return False
+
 
 def project_root() -> Path:
     return Path(__file__).resolve().parents[1]
@@ -113,6 +181,16 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         nargs="+",
         help="Restrict input to these specific filenames (e.g. scopus.csv springer.csv).",
     )
+    parser.add_argument(
+        "--no-field-filter",
+        action="store_true",
+        help="Disable the topic-anchor filter (keep rows even if no core term is in title/keywords/abstract).",
+    )
+    parser.add_argument(
+        "--no-junk-filter",
+        action="store_true",
+        help="Disable the non-article filter (keep front-matter, indexes, errata, conference containers).",
+    )
     return parser.parse_args(argv)
 
 
@@ -134,7 +212,10 @@ def discover_inputs(outdir: Path, include: list[str] | None, output_name: str) -
         if missing:
             raise SystemExit(f"Missing input file(s): {', '.join(str(m) for m in missing)}")
         return files
-    skip = {f"{output_name}.csv"}
+    # Skip derived outputs, not just merge.csv: classify_axes.py writes
+    # merge_classified.csv with display-name columns (DB Source/Title/...), which
+    # would fail the internal-schema check if re-ingested as an input.
+    skip = {f"{output_name}.csv", "merge.csv", "merge_classified.csv"}
     return sorted(p for p in outdir.glob("*.csv") if p.name not in skip)
 
 
@@ -216,6 +297,12 @@ def merge_into(existing: dict[str, str], incoming: dict[str, str]) -> None:
                 if part and part not in seen:
                     seen.add(part)
             existing[field] = "; ".join(sorted(seen))
+        elif field in MAX_FIELDS:
+            try:
+                existing[field] = str(max(int(existing.get(field) or 0), int(new_val)))
+            except ValueError:
+                if not (existing.get(field) or "").strip():
+                    existing[field] = new_val
         else:
             if not (existing.get(field) or "").strip():
                 existing[field] = new_val
@@ -265,14 +352,25 @@ def run(args: argparse.Namespace) -> int:
     all_rows: list[dict[str, str]] = []
     seen_keys: set[str] = set()
     per_file_total = 0
+    dropped_no_anchor = 0
+    dropped_non_article = 0
 
     for path in inputs:
         rows_in_file = 0
         new_in_file = 0
         merged_in_file = 0
+        dropped_in_file = 0
         for row in read_rows(path):
             rows_in_file += 1
             per_file_total += 1
+            if not args.no_field_filter and not has_topic_anchor(row):
+                dropped_no_anchor += 1
+                dropped_in_file += 1
+                continue
+            if not args.no_junk_filter and is_non_article(row):
+                dropped_non_article += 1
+                dropped_in_file += 1
+                continue
             idx = len(all_rows)
             row_token = f"row:{idx}"
             parent[row_token] = row_token
@@ -289,7 +387,8 @@ def run(args: argparse.Namespace) -> int:
             else:
                 new_in_file += 1
         print(
-            f"  {path.name:<30} rows={rows_in_file:>6}  new={new_in_file:>6}  merged_into_existing={merged_in_file:>5}",
+            f"  {path.name:<30} rows={rows_in_file:>6}  new={new_in_file:>6}  "
+            f"merged_into_existing={merged_in_file:>5}  filtered={dropped_in_file:>5}",
             file=sys.stderr,
         )
 
@@ -334,9 +433,16 @@ def run(args: argparse.Namespace) -> int:
     )
     written = write_csv(merged_rows, output_path)
 
-    deduped = per_file_total - written
+    filtered_total = dropped_no_anchor + dropped_non_article
+    kept_for_dedup = per_file_total - filtered_total
+    deduped = kept_for_dedup - written
     print(file=sys.stderr)
     print(f"Total rows read       : {per_file_total}", file=sys.stderr)
+    print(
+        f"Filtered out          : {filtered_total} "
+        f"(no topic anchor: {dropped_no_anchor}, non-article: {dropped_non_article})",
+        file=sys.stderr,
+    )
     print(f"Duplicates removed    : {deduped}", file=sys.stderr)
     print(f"Unique rows written   : {written}  -> {output_path}", file=sys.stderr)
     return 0

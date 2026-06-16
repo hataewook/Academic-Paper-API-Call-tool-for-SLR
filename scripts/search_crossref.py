@@ -4,8 +4,10 @@
 Default behaviour:
   * Find the most recently modified ``query/*.txt`` translation file.
   * Extract the ``[crossref]`` term list and ``[crossref_filter]`` block.
-  * Issue one ``query.bibliographic=<term>`` request per term, paginate with
+  * Issue one ``query.title=<term>`` request per term, paginate with
     cursor=*, deduplicate by DOI, and write a timestamped CSV under ``resource/``.
+    (``query.title`` restricts matching to the title field, which keeps the SLR
+    anchor terms out of full-text/all-metadata matches that flood the results.)
 
 Usage examples:
 
@@ -101,6 +103,13 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         action="store_true",
         help="Disable filtering of non-article CrossRef records (journal-issue, journal, proceedings, etc.).",
     )
+    parser.add_argument(
+        "--no-relevance-filter",
+        action="store_true",
+        help="Disable the title/abstract relevance filter. By default, query.title's relevance-ranked "
+             "long tail is pruned: only items whose title/abstract contains the term are kept, and paging "
+             "stops once a page has zero matches (prevents multi-word terms pulling >1M off-topic rows).",
+    )
     parser.add_argument("--rows", type=int, default=1000, help="Records per request (CrossRef max 1000).")
     parser.add_argument("--max-per-term", type=int, default=0, help="Stop a term after N records (0 = all).")
     parser.add_argument("--max-results", type=int, default=0, help="Stop overall after N merged records (0 = all).")
@@ -190,6 +199,25 @@ def resolve_inputs(args: argparse.Namespace) -> tuple[list[str], str, list[str],
     return terms, crossref_filter, exclusions, query_path
 
 
+_NORM_RE = re.compile(r"[\s\-]+")
+
+
+def _norm(text: str) -> str:
+    return _NORM_RE.sub(" ", (text or "").lower()).strip()
+
+
+def term_in_item(item: dict[str, Any], term: str) -> bool:
+    """True if the (hyphen/space-normalised) term appears in the item title or abstract.
+
+    query.title is relevance-ranked, so the low-relevance tail lacks the term entirely.
+    Keeping only genuine matches — and letting the caller stop once a page has none —
+    prevents multi-word terms ("immersive internet") from pulling in >1M off-topic rows.
+    """
+    title = first_string(item.get("title"))
+    abstract = clean_abstract(item.get("abstract", "") or "")
+    return _norm(term) in _norm(f"{title} {abstract}")
+
+
 def matches_exclusion(row: dict[str, str], exclusions: list[str]) -> bool:
     if not exclusions:
         return False
@@ -234,7 +262,7 @@ def should_skip_crossref_item(item: dict[str, Any]) -> tuple[bool, str]:
 
 def build_request(term: str, crossref_filter: str, rows: int, cursor: str) -> urllib.request.Request:
     params: list[tuple[str, str]] = [
-        ("query.bibliographic", term),
+        ("query.title", term),
         ("rows", str(rows)),
         ("cursor", cursor),
         ("mailto", POLITE_EMAIL),
@@ -456,6 +484,7 @@ def run(args: argparse.Namespace) -> int:
     rows = max(1, min(1000, args.rows))
     skipped_exclusion_total = 0
     skipped_type_total = 0
+    skipped_irrelevant_total = 0
     skipped_type_reasons: dict[str, int] = {}
 
     for term in terms:
@@ -506,6 +535,7 @@ def run(args: argparse.Namespace) -> int:
 
             new_in_page = 0
             skipped_type_in_page = 0
+            relevant_in_page = 0
             for item in items:
                 if not args.no_type_filter:
                     skip, reason = should_skip_crossref_item(item)
@@ -515,6 +545,11 @@ def run(args: argparse.Namespace) -> int:
                         skipped_type_reasons[reason] = skipped_type_reasons.get(reason, 0) + 1
                         collected_for_term += 1
                         continue
+                if not args.no_relevance_filter and not term_in_item(item, term):
+                    skipped_irrelevant_total += 1
+                    collected_for_term += 1
+                    continue
+                relevant_in_page += 1
                 row = to_row(item, term)
                 if matches_exclusion(row, exclusions):
                     skipped_exclusion += 1
@@ -530,12 +565,18 @@ def run(args: argparse.Namespace) -> int:
                     break
 
             print(
-                f"  page got={len(items)} new_unique={new_in_page} "
+                f"  page got={len(items)} relevant={relevant_in_page} new_unique={new_in_page} "
                 f"skipped_type={skipped_type_in_page} "
                 f"skipped_exclusion={skipped_exclusion} "
                 f"term_collected={collected_for_term} merged_total={len(merged)}",
                 file=sys.stderr,
             )
+
+            # query.title is relevance-ranked: once a full page has no title/abstract
+            # match, the rest is off-topic tail -> stop paging this term.
+            if not args.no_relevance_filter and relevant_in_page == 0:
+                print(f"  [{term}] relevance exhausted (0 matches in page); stopping term", file=sys.stderr)
+                break
 
             next_cursor = message.get("next-cursor")
             if not next_cursor or len(items) < request_rows:
@@ -548,7 +589,8 @@ def run(args: argparse.Namespace) -> int:
     print(
         f"\nWrote {written} unique rows to {csv_path} "
         f"(skipped by exclusion filter: {skipped_exclusion_total}, "
-        f"skipped by type/title filter: {skipped_type_total})",
+        f"skipped by type/title filter: {skipped_type_total}, "
+        f"skipped by relevance filter: {skipped_irrelevant_total})",
         file=sys.stderr,
     )
     if skipped_type_reasons:

@@ -4,7 +4,13 @@
       "Bash(python run_all.py results2)",
       "Bash(python scripts/import_wos.py --help)",
       "Bash(python scripts/import_wos.py --outdir results2)",
-      "Bash(python -c ' *)"
+      "Bash(python -c ' *)",
+      "Bash(python scripts/merge_csvs.py --outdir _filtertest)",
+      "Bash(python scripts/search_crossref.py --terms metaverse --year-from 2018 --year-to 2026 --max-per-term 2 --outdir _smoke)",
+      "Bash(python scripts/merge_csvs.py --outdir _t)",
+      "Bash(python scripts/classify_axes.py --outdir _t --min-axes 1)",
+      "Bash(python -c \"import sys; print\\([c for c in __import__\\('csv'\\).reader\\(sys.stdin\\)][0][-8:]\\)\")",
+      "Bash(python scripts/export_db_queries.py)"
     ]
   }
 }

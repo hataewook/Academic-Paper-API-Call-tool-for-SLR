@@ -1,0 +1,113 @@
+
+======================================================================
+[1/10] export_db_queries.py
+command: C:\Users\user\anaconda3\python.exe C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\scripts\export_db_queries.py --start-year 2018 --end-year 2026
+----------------------------------------------------------------------
+generated_at: 2026-06-09T13:33:53+09:00
+year_range: 2018-2026
+
+[original_query]
+( "metaverse*" OR "post-metaverse" OR "post metaverse" OR "next-generation metaverse" OR "immersive internet" OR "spatial internet" OR "virtual universe" ) NOT ( "6G" OR "5G" OR "beamforming" OR "MIMO" OR "spectral efficiency" OR "intrusion detection" OR "DDoS" OR "physical layer security" OR "surgical" OR "dental" OR "nursing" OR "radiology" )
+
+[scopus]
+TITLE-ABS-KEY(( "metaverse*" OR "post-metaverse" OR "post metaverse" OR "next-generation metaverse" OR "immersive internet" OR "spatial internet" OR "virtual universe" ) AND NOT ( "6G" OR "5G" OR "beamforming" OR "MIMO" OR "spectral efficiency" OR "intrusion detection" OR "DDoS" OR "physical layer security" OR "surgical" OR "dental" OR "nursing" OR "radiology" )) AND PUBYEAR > 2017 AND PUBYEAR < 2027
+
+[wos]
+TS=(( "metaverse*" OR "post-metaverse" OR "post metaverse" OR "next-generation metaverse" OR "immersive internet" OR "spatial internet" OR "virtual universe" ) NOT ( "6G" OR "5G" OR "beamforming" OR "MIMO" OR "spectral efficiency" OR "intrusion detection" OR "DDoS" OR "physical layer security" OR "surgical" OR "dental" OR "nursing" OR "radiology" )) AND PY=(2018-2026)
+
+[ieee]
+( "All Metadata":"metaverse*" OR "All Metadata":"post-metaverse" OR "All Metadata":"post metaverse" OR "All Metadata":"next-generation metaverse" OR "All Metadata":"immersive internet" OR "All Metadata":"spatial internet" OR "All Metadata":"virtual universe" ) NOT ( "All Metadata":"6G" OR "All Metadata":"5G" OR "All Metadata":"beamforming" OR "All Metadata":"MIMO" OR "All Metadata":"spectral efficiency" OR "All Metadata":"intrusion detection" OR "All Metadata":"DDoS" OR "All Metadata":"physical layer security" OR "All Metadata":"surgical" OR "All Metadata":"dental" OR "All Metadata":"nursing" OR "All Metadata":"radiology" )
+
+[ieee_filter]
+Publication Year: 2018-2026
+
+[springer]
+(( "metaverse*" OR "post-metaverse" OR "post metaverse" OR "next-generation metaverse" OR "immersive internet" OR "spatial internet" OR "virtual universe" ) NOT ( "6G" OR "5G" OR "beamforming" OR "MIMO" OR "spectral efficiency" OR "intrusion detection" OR "DDoS" OR "physical layer security" OR "surgical" OR "dental" OR "nursing" OR "radiology" )) AND year:2018-2026
+
+[sciencedirect]
+(( "metaverse*" OR "post-metaverse" OR "post metaverse" OR "next-generation metaverse" OR "immersive internet" OR "spatial internet" OR "virtual universe" ) NOT ( "6G" OR "5G" OR "beamforming" OR "MIMO" OR "spectral efficiency" OR "intrusion detection" OR "DDoS" OR "physical layer security" OR "surgical" OR "dental" OR "nursing" OR "radiology" )) AND PUB-DATE > 2017 AND PUB-DATE < 2027
+
+[dblp]
+metaverse
+post metaverse
+next generation metaverse
+immersive internet
+spatial internet
+virtual universe
+
+[dblp_filter]
+Run each DBLP query separately, then filter exported results by year: 2018-2026
+
+[dblp_exclusion_terms]
+# DBLP has no native NOT support: drop hits whose title/venue contains any of these terms client-side.
+6G
+5G
+beamforming
+MIMO
+spectral efficiency
+intrusion detection
+DDoS
+physical layer security
+surgical
+dental
+nursing
+radiology
+
+[crossref]
+metaverse
+post metaverse
+next generation metaverse
+immersive internet
+spatial internet
+virtual universe
+
+[crossref_filter]
+filter=from-pub-date:2018-01-01,until-pub-date:2026-12-31
+Run each CrossRef query separately as `query.title=<term>` with the filter above, then merge the JSON responses. (query.title restricts matching to the title field, avoiding the full-text/all-metadata noise that query.bibliographic pulls in.)
+
+[crossref_example]
+https://api.crossref.org/works?query.title=metaverse&filter=from-pub-date:2018-01-01,until-pub-date:2026-12-31&rows=20
+
+[crossref_exclusion_terms]
+# CrossRef query.title ignores NOT: drop hits whose title/abstract contains any of these terms client-side.
+6G
+5G
+beamforming
+MIMO
+spectral efficiency
+intrusion detection
+DDoS
+physical layer security
+surgical
+dental
+nursing
+radiology
+
+[semanticscholar]
+( "metaverse*" | "post-metaverse" | "post metaverse" | "next-generation metaverse" | "immersive internet" | "spatial internet" | "virtual universe" ) -( "6G" | "5G" | "beamforming" | "MIMO" | "spectral efficiency" | "intrusion detection" | "DDoS" | "physical layer security" | "surgical" | "dental" | "nursing" | "radiology" )
+
+[semanticscholar_filter]
+endpoint=https://api.semanticscholar.org/graph/v1/paper/search/bulk
+year=2018-2026
+fields=paperId,externalIds,title,abstract,authors,venue,journal,year,publicationDate,publicationTypes,fieldsOfStudy,citationCount,influentialCitationCount,referenceCount,isOpenAccess,openAccessPdf,url
+Send the bulk Boolean query above as the `query` param; paginate via the `token` field in the response (cursor-style).
+
+[semanticscholar_example]
+https://api.semanticscholar.org/graph/v1/paper/search/bulk?query=%28%20%22metaverse%2A%22%20%7C%20%22post-metaverse%22%20%7C%20%22post%20metaverse%22%20%7C%20%22next-generation%20metaverse%22%20%7C%20%22immersive%20internet%22%20%7C%20%22spatial%20internet%22%20%7C%20%22virtual%20universe%22%20%29%20-%28%20%226G%22%20%7C%20%225G%22%20%7C%20%22beamforming%22%20%7C%20%22MIMO%22%20%7C%20%22spectral%20efficiency%22%20%7C%20%22intrusion%20detection%22%20%7C%20%22DDoS%22%20%7C%20%22physical%20layer%20security%22%20%7C%20%22surgical%22%20%7C%20%22dental%22%20%7C%20%22nursing%22%20%7C%20%22radiology%22%20%29&year=2018-2026&fields=title,authors,year,venue,citationCount
+
+[acm]
+AllField:(( "metaverse*" OR "post-metaverse" OR "post metaverse" OR "next-generation metaverse" OR "immersive internet" OR "spatial internet" OR "virtual universe" ) NOT ( "6G" OR "5G" OR "beamforming" OR "MIMO" OR "spectral efficiency" OR "intrusion detection" OR "DDoS" OR "physical layer security" OR "surgical" OR "dental" OR "nursing" OR "radiology" ))
+
+[mdpi]
+(( "metaverse*" OR "post-metaverse" OR "post metaverse" OR "next-generation metaverse" OR "immersive internet" OR "spatial internet" OR "virtual universe" ) NOT ( "6G" OR "5G" OR "beamforming" OR "MIMO" OR "spectral efficiency" OR "intrusion detection" OR "DDoS" OR "physical layer security" OR "surgical" OR "dental" OR "nursing" OR "radiology" )) AND (2018 OR 2019 OR 2020 OR 2021 OR 2022 OR 2023 OR 2024 OR 2025 OR 2026)
+
+[iso]
+(( "metaverse*" OR "post-metaverse" OR "post metaverse" OR "next-generation metaverse" OR "immersive internet" OR "spatial internet" OR "virtual universe" ) NOT ( "6G" OR "5G" OR "beamforming" OR "MIMO" OR "spectral efficiency" OR "intrusion detection" OR "DDoS" OR "physical layer security" OR "surgical" OR "dental" OR "nursing" OR "radiology" )) AND (2018 OR 2019 OR 2020 OR 2021 OR 2022 OR 2023 OR 2024 OR 2025 OR 2026)
+
+Saved to: C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\query\20260609_133353.txt
+exit=0
+
+======================================================================
+[2/10] search_scopus.py
+command: C:\Users\user\anaconda3\python.exe C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\scripts\search_scopus.py --outdir results_2018_2026 --max-results 0
+----------------------------------------------------------------------

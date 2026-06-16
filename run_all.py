@@ -99,8 +99,16 @@ def parse_summary(label: str, output: str) -> str:
     if label == "merge_csvs.py":
         unique = re.search(r"Unique rows written\s*:\s*(\d+)", output)
         dups = re.search(r"Duplicates removed\s*:\s*(\d+)", output)
+        filtered = re.search(r"Filtered out\s*:\s*(\d+)", output)
         if unique and dups:
-            return f"{unique.group(1)} unique / {dups.group(1)} dup"
+            base = f"{unique.group(1)} unique / {dups.group(1)} dup"
+            return f"{base} / {filtered.group(1)} filtered" if filtered else base
+        return ""
+
+    if label == "classify_axes.py":
+        inc = re.search(r"core_relevant = 1\s*:\s*(\d+)\s*\(([\d.]+)%\)", output)
+        if inc:
+            return f"{inc.group(1)} candidates ({inc.group(2)}%)"
         return ""
 
     if label == "coverage_baseline.py":
@@ -157,6 +165,7 @@ def main(argv: list[str]) -> int:
 
     steps.extend([
         ("merge_csvs.py", [py, str(root / "scripts" / "merge_csvs.py"), "--outdir", outdir], False),
+        ("classify_axes.py", [py, str(root / "scripts" / "classify_axes.py"), "--outdir", outdir], True),
         ("coverage_baseline.py", [py, str(root / "scripts" / "coverage_baseline.py"), "--outdir", outdir], False),
     ])
 

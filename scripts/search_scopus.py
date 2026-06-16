@@ -33,6 +33,7 @@ import csv
 import json
 import os
 import re
+import socket
 import sys
 import time
 import urllib.error
@@ -175,13 +176,16 @@ def resolve_query(args: argparse.Namespace) -> tuple[str, Path | None]:
     return " ".join(lines).strip(), query_path
 
 
-def build_request(query: str, start: int, count: int, view: str, api_key: str, inst_token: str | None) -> urllib.request.Request:
+def build_request(query: str, cursor: str, count: int, view: str, api_key: str, inst_token: str | None) -> urllib.request.Request:
+    # Cursor pagination (cursor=*, follow @next) instead of start/count offsets:
+    # offset paging is capped at 5,000 results, but metaverse 2018-2026 exceeds
+    # 12,000. Cursor requires a stable sort key, so sort by a unique field.
     params = {
         "query": query,
-        "start": str(start),
+        "cursor": cursor,
         "count": str(count),
         "view": view,
-        "sort": "relevancy",
+        "sort": "-coverDate,eid",
     }
     url = f"{SCOPUS_SEARCH_URL}?{urllib.parse.urlencode(params)}"
     headers = {
@@ -196,7 +200,7 @@ def build_request(query: str, start: int, count: int, view: str, api_key: str, i
 
 def fetch_page(
     query: str,
-    start: int,
+    cursor: str,
     count: int,
     view: str,
     api_key: str,
@@ -206,7 +210,7 @@ def fetch_page(
 ) -> dict[str, Any]:
     last_error: Exception | None = None
     for attempt in range(1, max_retries + 1):
-        request = build_request(query, start, count, view, api_key, inst_token)
+        request = build_request(query, cursor, count, view, api_key, inst_token)
         try:
             with urllib.request.urlopen(request, timeout=timeout) as response:
                 payload = response.read().decode("utf-8")
@@ -230,6 +234,20 @@ def fetch_page(
                 time.sleep(wait)
                 last_error = exc
                 continue
+            # Scopus standard pagination tops out (~5000 results / start+count limit):
+            # it answers a page past the boundary with 400 INVALID_INPUT "Exceeds the
+            # number of search results". Treat that as end-of-results so the rows we
+            # already collected are written instead of lost to a crash.
+            if exc.code == 400 and (
+                "exceeds the number of search results" in body.lower()
+                or "INVALID_INPUT" in body
+            ):
+                print(
+                    "  Reached Scopus deep-paging limit (HTTP 400 'Exceeds the number of "
+                    "search results'); stopping pagination and saving collected rows.",
+                    file=sys.stderr,
+                )
+                return {"_scopus_stop": True}
             raise SystemExit(f"Scopus HTTP {exc.code}: {body[:500]}") from exc
         except urllib.error.URLError as exc:
             wait = min(2**attempt, 30)
@@ -260,6 +278,14 @@ def total_results(payload: dict[str, Any]) -> int:
         return int(payload["search-results"]["opensearch:totalResults"])
     except (KeyError, TypeError, ValueError):
         return 0
+
+
+def next_cursor(payload: dict[str, Any]) -> str:
+    """Return the @next cursor token from a Scopus response, or '' if absent."""
+    try:
+        return payload["search-results"]["cursor"]["@next"] or ""
+    except (KeyError, TypeError):
+        return ""
 
 
 def entries(payload: dict[str, Any]) -> list[dict[str, Any]]:
@@ -365,8 +391,9 @@ def run(args: argparse.Namespace) -> int:
 
     rows: list[dict[str, str]] = []
     seen_ids: set[str] = set()
-    start = 0
+    cursor = "*"
     total = None
+    page_index = 0
 
     while True:
         if args.max_results and len(rows) >= args.max_results:
@@ -380,7 +407,7 @@ def run(args: argparse.Namespace) -> int:
 
         payload = fetch_page(
             query=query,
-            start=start,
+            cursor=cursor,
             count=page_count,
             view=args.view,
             api_key=args.api_key,
@@ -388,6 +415,9 @@ def run(args: argparse.Namespace) -> int:
             timeout=args.timeout,
             max_retries=args.max_retries,
         )
+
+        if payload.get("_scopus_stop"):
+            break
 
         if total is None:
             total = total_results(payload)
@@ -397,9 +427,10 @@ def run(args: argparse.Namespace) -> int:
 
         if raw_dir is not None:
             raw_dir.mkdir(parents=True, exist_ok=True)
-            (raw_dir / f"page_{start:06d}.json").write_text(
+            (raw_dir / f"page_{page_index:06d}.json").write_text(
                 json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8"
             )
+        page_index += 1
 
         page_entries = entries(payload)
         if not page_entries:
@@ -417,13 +448,14 @@ def run(args: argparse.Namespace) -> int:
             new_in_page += 1
 
         print(
-            f"  page start={start} got={len(page_entries)} kept={new_in_page} total_collected={len(rows)}",
+            f"  page {page_index} got={len(page_entries)} kept={new_in_page} total_collected={len(rows)}",
             file=sys.stderr,
         )
 
-        start += len(page_entries)
-        if total is not None and start >= total:
+        nxt = next_cursor(payload)
+        if not nxt or nxt == cursor:
             break
+        cursor = nxt
         if args.sleep > 0:
             time.sleep(args.sleep)
 
@@ -435,6 +467,10 @@ def run(args: argparse.Namespace) -> int:
 def main(argv: list[str]) -> int:
     load_env_file(project_root() / ".env")
     args = parse_args(argv)
+    # Belt-and-suspenders: bound every socket operation so a stalled read can never
+    # hang the run indefinitely (the per-request urlopen timeout occasionally fails
+    # to fire on a half-open connection). Slightly above the per-request timeout.
+    socket.setdefaulttimeout(args.timeout + 15)
     return run(args)
 
 

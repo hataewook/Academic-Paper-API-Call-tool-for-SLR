@@ -1,0 +1,784 @@
+
+======================================================================
+[1/10] export_db_queries.py
+command: C:\Users\user\anaconda3\python.exe C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\scripts\export_db_queries.py --start-year 2021 --end-year 2026
+----------------------------------------------------------------------
+generated_at: 2026-06-09T12:43:51+09:00
+year_range: 2021-2026
+
+[original_query]
+( "metaverse*" OR "post-metaverse" OR "post metaverse" OR "next-generation metaverse" OR "immersive internet" OR "spatial internet" OR "virtual universe" ) NOT ( "6G" OR "5G" OR "beamforming" OR "MIMO" OR "spectral efficiency" OR "intrusion detection" OR "DDoS" OR "physical layer security" OR "surgical" OR "dental" OR "nursing" OR "radiology" )
+
+[scopus]
+TITLE-ABS-KEY(( "metaverse*" OR "post-metaverse" OR "post metaverse" OR "next-generation metaverse" OR "immersive internet" OR "spatial internet" OR "virtual universe" ) AND NOT ( "6G" OR "5G" OR "beamforming" OR "MIMO" OR "spectral efficiency" OR "intrusion detection" OR "DDoS" OR "physical layer security" OR "surgical" OR "dental" OR "nursing" OR "radiology" )) AND PUBYEAR > 2020 AND PUBYEAR < 2027
+
+[wos]
+TS=(( "metaverse*" OR "post-metaverse" OR "post metaverse" OR "next-generation metaverse" OR "immersive internet" OR "spatial internet" OR "virtual universe" ) NOT ( "6G" OR "5G" OR "beamforming" OR "MIMO" OR "spectral efficiency" OR "intrusion detection" OR "DDoS" OR "physical layer security" OR "surgical" OR "dental" OR "nursing" OR "radiology" )) AND PY=(2021-2026)
+
+[ieee]
+( "All Metadata":"metaverse*" OR "All Metadata":"post-metaverse" OR "All Metadata":"post metaverse" OR "All Metadata":"next-generation metaverse" OR "All Metadata":"immersive internet" OR "All Metadata":"spatial internet" OR "All Metadata":"virtual universe" ) NOT ( "All Metadata":"6G" OR "All Metadata":"5G" OR "All Metadata":"beamforming" OR "All Metadata":"MIMO" OR "All Metadata":"spectral efficiency" OR "All Metadata":"intrusion detection" OR "All Metadata":"DDoS" OR "All Metadata":"physical layer security" OR "All Metadata":"surgical" OR "All Metadata":"dental" OR "All Metadata":"nursing" OR "All Metadata":"radiology" )
+
+[ieee_filter]
+Publication Year: 2021-2026
+
+[springer]
+(( "metaverse*" OR "post-metaverse" OR "post metaverse" OR "next-generation metaverse" OR "immersive internet" OR "spatial internet" OR "virtual universe" ) NOT ( "6G" OR "5G" OR "beamforming" OR "MIMO" OR "spectral efficiency" OR "intrusion detection" OR "DDoS" OR "physical layer security" OR "surgical" OR "dental" OR "nursing" OR "radiology" )) AND year:2021-2026
+
+[sciencedirect]
+(( "metaverse*" OR "post-metaverse" OR "post metaverse" OR "next-generation metaverse" OR "immersive internet" OR "spatial internet" OR "virtual universe" ) NOT ( "6G" OR "5G" OR "beamforming" OR "MIMO" OR "spectral efficiency" OR "intrusion detection" OR "DDoS" OR "physical layer security" OR "surgical" OR "dental" OR "nursing" OR "radiology" )) AND PUB-DATE > 2020 AND PUB-DATE < 2027
+
+[dblp]
+metaverse
+post metaverse
+next generation metaverse
+immersive internet
+spatial internet
+virtual universe
+
+[dblp_filter]
+Run each DBLP query separately, then filter exported results by year: 2021-2026
+
+[dblp_exclusion_terms]
+# DBLP has no native NOT support: drop hits whose title/venue contains any of these terms client-side.
+6G
+5G
+beamforming
+MIMO
+spectral efficiency
+intrusion detection
+DDoS
+physical layer security
+surgical
+dental
+nursing
+radiology
+
+[crossref]
+metaverse
+post metaverse
+next generation metaverse
+immersive internet
+spatial internet
+virtual universe
+
+[crossref_filter]
+filter=from-pub-date:2021-01-01,until-pub-date:2026-12-31
+Run each CrossRef query separately as `query.title=<term>` with the filter above, then merge the JSON responses. (query.title restricts matching to the title field, avoiding the full-text/all-metadata noise that query.bibliographic pulls in.)
+
+[crossref_example]
+https://api.crossref.org/works?query.title=metaverse&filter=from-pub-date:2021-01-01,until-pub-date:2026-12-31&rows=20
+
+[crossref_exclusion_terms]
+# CrossRef query.title ignores NOT: drop hits whose title/abstract contains any of these terms client-side.
+6G
+5G
+beamforming
+MIMO
+spectral efficiency
+intrusion detection
+DDoS
+physical layer security
+surgical
+dental
+nursing
+radiology
+
+[semanticscholar]
+( "metaverse*" | "post-metaverse" | "post metaverse" | "next-generation metaverse" | "immersive internet" | "spatial internet" | "virtual universe" ) -( "6G" | "5G" | "beamforming" | "MIMO" | "spectral efficiency" | "intrusion detection" | "DDoS" | "physical layer security" | "surgical" | "dental" | "nursing" | "radiology" )
+
+[semanticscholar_filter]
+endpoint=https://api.semanticscholar.org/graph/v1/paper/search/bulk
+year=2021-2026
+fields=paperId,externalIds,title,abstract,authors,venue,journal,year,publicationDate,publicationTypes,fieldsOfStudy,citationCount,influentialCitationCount,referenceCount,isOpenAccess,openAccessPdf,url
+Send the bulk Boolean query above as the `query` param; paginate via the `token` field in the response (cursor-style).
+
+[semanticscholar_example]
+https://api.semanticscholar.org/graph/v1/paper/search/bulk?query=%28%20%22metaverse%2A%22%20%7C%20%22post-metaverse%22%20%7C%20%22post%20metaverse%22%20%7C%20%22next-generation%20metaverse%22%20%7C%20%22immersive%20internet%22%20%7C%20%22spatial%20internet%22%20%7C%20%22virtual%20universe%22%20%29%20-%28%20%226G%22%20%7C%20%225G%22%20%7C%20%22beamforming%22%20%7C%20%22MIMO%22%20%7C%20%22spectral%20efficiency%22%20%7C%20%22intrusion%20detection%22%20%7C%20%22DDoS%22%20%7C%20%22physical%20layer%20security%22%20%7C%20%22surgical%22%20%7C%20%22dental%22%20%7C%20%22nursing%22%20%7C%20%22radiology%22%20%29&year=2021-2026&fields=title,authors,year,venue,citationCount
+
+[acm]
+AllField:(( "metaverse*" OR "post-metaverse" OR "post metaverse" OR "next-generation metaverse" OR "immersive internet" OR "spatial internet" OR "virtual universe" ) NOT ( "6G" OR "5G" OR "beamforming" OR "MIMO" OR "spectral efficiency" OR "intrusion detection" OR "DDoS" OR "physical layer security" OR "surgical" OR "dental" OR "nursing" OR "radiology" ))
+
+[mdpi]
+(( "metaverse*" OR "post-metaverse" OR "post metaverse" OR "next-generation metaverse" OR "immersive internet" OR "spatial internet" OR "virtual universe" ) NOT ( "6G" OR "5G" OR "beamforming" OR "MIMO" OR "spectral efficiency" OR "intrusion detection" OR "DDoS" OR "physical layer security" OR "surgical" OR "dental" OR "nursing" OR "radiology" )) AND (2021 OR 2022 OR 2023 OR 2024 OR 2025 OR 2026)
+
+[iso]
+(( "metaverse*" OR "post-metaverse" OR "post metaverse" OR "next-generation metaverse" OR "immersive internet" OR "spatial internet" OR "virtual universe" ) NOT ( "6G" OR "5G" OR "beamforming" OR "MIMO" OR "spectral efficiency" OR "intrusion detection" OR "DDoS" OR "physical layer security" OR "surgical" OR "dental" OR "nursing" OR "radiology" )) AND (2021 OR 2022 OR 2023 OR 2024 OR 2025 OR 2026)
+
+Saved to: C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\query\20260609_124351.txt
+exit=0
+
+======================================================================
+[2/10] search_scopus.py
+command: C:\Users\user\anaconda3\python.exe C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\scripts\search_scopus.py --outdir results_5yr --max-results 0
+----------------------------------------------------------------------
+Query source: C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\query\20260609_124351.txt
+Query: TITLE-ABS-KEY(( "metaverse*" OR "post-metaverse" OR "post metaverse" OR "next-generation metaverse" OR "immersive internet" OR "spatial internet" OR "virtual universe" ) AND NOT ( "6G" OR "5G" OR "beamforming" OR "MIMO" OR "spectral efficiency" OR "intrusion detection" OR "DDoS" OR "physical layer security" OR "surgical" OR "dental" OR "nursing" OR "radiology" )) AND PUBYEAR > 2020 AND PUBYEAR < 2027
+View:  COMPLETE   Count/page: 25   Output: C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\results_5yr\scopus.csv
+Total results reported by Scopus: 12183
+  page start=0 got=25 kept=25 total_collected=25
+  page start=25 got=25 kept=25 total_collected=50
+  page start=50 got=25 kept=25 total_collected=75
+  page start=75 got=25 kept=25 total_collected=100
+  page start=100 got=25 kept=25 total_collected=125
+  page start=125 got=25 kept=25 total_collected=150
+  page start=150 got=25 kept=25 total_collected=175
+  page start=175 got=25 kept=25 total_collected=200
+  page start=200 got=25 kept=25 total_collected=225
+  page start=225 got=25 kept=25 total_collected=250
+  page start=250 got=25 kept=25 total_collected=275
+  page start=275 got=25 kept=20 total_collected=295
+  page start=300 got=25 kept=23 total_collected=318
+  page start=325 got=25 kept=25 total_collected=343
+  page start=350 got=25 kept=25 total_collected=368
+  page start=375 got=25 kept=18 total_collected=386
+  page start=400 got=25 kept=22 total_collected=408
+  page start=425 got=25 kept=25 total_collected=433
+  page start=450 got=25 kept=25 total_collected=458
+  page start=475 got=25 kept=25 total_collected=483
+  page start=500 got=25 kept=21 total_collected=504
+  page start=525 got=25 kept=25 total_collected=529
+  page start=550 got=25 kept=19 total_collected=548
+  page start=575 got=25 kept=21 total_collected=569
+  page start=600 got=25 kept=24 total_collected=593
+  page start=625 got=25 kept=25 total_collected=618
+  page start=650 got=25 kept=25 total_collected=643
+  page start=675 got=25 kept=25 total_collected=668
+  page start=700 got=25 kept=24 total_collected=692
+  page start=725 got=25 kept=25 total_collected=717
+  page start=750 got=25 kept=21 total_collected=738
+  page start=775 got=25 kept=23 total_collected=761
+  page start=800 got=25 kept=25 total_collected=786
+  page start=825 got=25 kept=21 total_collected=807
+  page start=850 got=25 kept=22 total_collected=829
+  page start=875 got=25 kept=25 total_collected=854
+  page start=900 got=25 kept=24 total_collected=878
+  page start=925 got=25 kept=19 total_collected=897
+  page start=950 got=25 kept=19 total_collected=916
+  page start=975 got=25 kept=25 total_collected=941
+  page start=1000 got=25 kept=25 total_collected=966
+  page start=1025 got=25 kept=17 total_collected=983
+  page start=1050 got=25 kept=23 total_collected=1006
+  page start=1075 got=25 kept=25 total_collected=1031
+  page start=1100 got=25 kept=20 total_collected=1051
+  page start=1125 got=25 kept=22 total_collected=1073
+  page start=1150 got=25 kept=23 total_collected=1096
+  page start=1175 got=25 kept=23 total_collected=1119
+  page start=1200 got=25 kept=23 total_collected=1142
+  page start=1225 got=25 kept=18 total_collected=1160
+  page start=1250 got=25 kept=23 total_collected=1183
+  page start=1275 got=25 kept=21 total_collected=1204
+  page start=1300 got=25 kept=25 total_collected=1229
+  page start=1325 got=25 kept=23 total_collected=1252
+  page start=1350 got=25 kept=25 total_collected=1277
+  page start=1375 got=25 kept=21 total_collected=1298
+  page start=1400 got=25 kept=21 total_collected=1319
+  page start=1425 got=25 kept=25 total_collected=1344
+  page start=1450 got=25 kept=25 total_collected=1369
+  page start=1475 got=25 kept=21 total_collected=1390
+  page start=1500 got=25 kept=24 total_collected=1414
+  page start=1525 got=25 kept=22 total_collected=1436
+  page start=1550 got=25 kept=25 total_collected=1461
+  page start=1575 got=25 kept=25 total_collected=1486
+  page start=1600 got=25 kept=25 total_collected=1511
+  page start=1625 got=25 kept=25 total_collected=1536
+  page start=1650 got=25 kept=25 total_collected=1561
+  page start=1675 got=25 kept=22 total_collected=1583
+  page start=1700 got=25 kept=22 total_collected=1605
+  page start=1725 got=25 kept=23 total_collected=1628
+  page start=1750 got=25 kept=25 total_collected=1653
+  page start=1775 got=25 kept=20 total_collected=1673
+  page start=1800 got=25 kept=23 total_collected=1696
+  page start=1825 got=25 kept=24 total_collected=1720
+  page start=1850 got=25 kept=23 total_collected=1743
+  page start=1875 got=25 kept=25 total_collected=1768
+  page start=1900 got=25 kept=25 total_collected=1793
+  page start=1925 got=25 kept=25 total_collected=1818
+  page start=1950 got=25 kept=25 total_collected=1843
+  page start=1975 got=25 kept=25 total_collected=1868
+  page start=2000 got=25 kept=25 total_collected=1893
+  page start=2025 got=25 kept=23 total_collected=1916
+  page start=2050 got=25 kept=25 total_collected=1941
+  page start=2075 got=25 kept=18 total_collected=1959
+  page start=2100 got=25 kept=21 total_collected=1980
+  page start=2125 got=25 kept=23 total_collected=2003
+  page start=2150 got=25 kept=20 total_collected=2023
+  page start=2175 got=25 kept=25 total_collected=2048
+  page start=2200 got=25 kept=24 total_collected=2072
+  page start=2225 got=25 kept=20 total_collected=2092
+  page start=2250 got=25 kept=18 total_collected=2110
+  page start=2275 got=25 kept=22 total_collected=2132
+  page start=2300 got=25 kept=22 total_collected=2154
+  page start=2325 got=25 kept=23 total_collected=2177
+  page start=2350 got=25 kept=25 total_collected=2202
+  page start=2375 got=25 kept=25 total_collected=2227
+  page start=2400 got=25 kept=25 total_collected=2252
+  page start=2425 got=25 kept=25 total_collected=2277
+  page start=2450 got=25 kept=25 total_collected=2302
+  page start=2475 got=25 kept=22 total_collected=2324
+  page start=2500 got=25 kept=23 total_collected=2347
+  page start=2525 got=25 kept=25 total_collected=2372
+  page start=2550 got=25 kept=25 total_collected=2397
+  page start=2575 got=25 kept=17 total_collected=2414
+  page start=2600 got=25 kept=23 total_collected=2437
+  page start=2625 got=25 kept=20 total_collected=2457
+  page start=2650 got=25 kept=25 total_collected=2482
+  page start=2675 got=25 kept=25 total_collected=2507
+  page start=2700 got=25 kept=19 total_collected=2526
+  page start=2725 got=25 kept=25 total_collected=2551
+  page start=2750 got=25 kept=25 total_collected=2576
+  page start=2775 got=25 kept=25 total_collected=2601
+  page start=2800 got=25 kept=25 total_collected=2626
+  page start=2825 got=25 kept=23 total_collected=2649
+  page start=2850 got=25 kept=25 total_collected=2674
+  page start=2875 got=25 kept=23 total_collected=2697
+  page start=2900 got=25 kept=23 total_collected=2720
+  page start=2925 got=25 kept=25 total_collected=2745
+  page start=2950 got=25 kept=21 total_collected=2766
+  page start=2975 got=25 kept=23 total_collected=2789
+  page start=3000 got=25 kept=25 total_collected=2814
+  page start=3025 got=25 kept=25 total_collected=2839
+  page start=3050 got=25 kept=21 total_collected=2860
+  page start=3075 got=25 kept=19 total_collected=2879
+  page start=3100 got=25 kept=25 total_collected=2904
+  page start=3125 got=25 kept=19 total_collected=2923
+  page start=3150 got=25 kept=24 total_collected=2947
+  page start=3175 got=25 kept=23 total_collected=2970
+  page start=3200 got=25 kept=24 total_collected=2994
+  page start=3225 got=25 kept=20 total_collected=3014
+  page start=3250 got=25 kept=22 total_collected=3036
+  page start=3275 got=25 kept=24 total_collected=3060
+  page start=3300 got=25 kept=22 total_collected=3082
+  page start=3325 got=25 kept=25 total_collected=3107
+  page start=3350 got=25 kept=25 total_collected=3132
+  page start=3375 got=25 kept=23 total_collected=3155
+  page start=3400 got=25 kept=22 total_collected=3177
+  page start=3425 got=25 kept=20 total_collected=3197
+  page start=3450 got=25 kept=25 total_collected=3222
+  page start=3475 got=25 kept=25 total_collected=3247
+  page start=3500 got=25 kept=22 total_collected=3269
+  page start=3525 got=25 kept=17 total_collected=3286
+  page start=3550 got=25 kept=25 total_collected=3311
+  page start=3575 got=25 kept=25 total_collected=3336
+  page start=3600 got=25 kept=19 total_collected=3355
+  page start=3625 got=25 kept=21 total_collected=3376
+  page start=3650 got=25 kept=24 total_collected=3400
+  page start=3675 got=25 kept=22 total_collected=3422
+  page start=3700 got=25 kept=22 total_collected=3444
+  page start=3725 got=25 kept=25 total_collected=3469
+  page start=3750 got=25 kept=24 total_collected=3493
+  page start=3775 got=25 kept=25 total_collected=3518
+  page start=3800 got=25 kept=25 total_collected=3543
+  page start=3825 got=25 kept=25 total_collected=3568
+  page start=3850 got=25 kept=25 total_collected=3593
+  page start=3875 got=25 kept=15 total_collected=3608
+  page start=3900 got=25 kept=25 total_collected=3633
+  page start=3925 got=25 kept=25 total_collected=3658
+  page start=3950 got=25 kept=16 total_collected=3674
+  page start=3975 got=25 kept=25 total_collected=3699
+  page start=4000 got=25 kept=24 total_collected=3723
+  page start=4025 got=25 kept=25 total_collected=3748
+  page start=4050 got=25 kept=25 total_collected=3773
+  page start=4075 got=25 kept=15 total_collected=3788
+  page start=4100 got=25 kept=25 total_collected=3813
+  page start=4125 got=25 kept=25 total_collected=3838
+  page start=4150 got=25 kept=22 total_collected=3860
+  page start=4175 got=25 kept=19 total_collected=3879
+  page start=4200 got=25 kept=24 total_collected=3903
+  page start=4225 got=25 kept=25 total_collected=3928
+  page start=4250 got=25 kept=25 total_collected=3953
+  page start=4275 got=25 kept=19 total_collected=3972
+  page start=4300 got=25 kept=25 total_collected=3997
+  page start=4325 got=25 kept=19 total_collected=4016
+  page start=4350 got=25 kept=22 total_collected=4038
+  page start=4375 got=25 kept=25 total_collected=4063
+  page start=4400 got=25 kept=21 total_collected=4084
+  page start=4425 got=25 kept=21 total_collected=4105
+  page start=4450 got=25 kept=22 total_collected=4127
+  page start=4475 got=25 kept=22 total_collected=4149
+  page start=4500 got=25 kept=24 total_collected=4173
+  page start=4525 got=25 kept=18 total_collected=4191
+  page start=4550 got=25 kept=25 total_collected=4216
+  page start=4575 got=25 kept=22 total_collected=4238
+  page start=4600 got=25 kept=19 total_collected=4257
+  page start=4625 got=25 kept=23 total_collected=4280
+  page start=4650 got=25 kept=25 total_collected=4305
+  page start=4675 got=25 kept=25 total_collected=4330
+  page start=4700 got=25 kept=17 total_collected=4347
+  page start=4725 got=25 kept=23 total_collected=4370
+  page start=4750 got=25 kept=25 total_collected=4395
+  page start=4775 got=25 kept=25 total_collected=4420
+  page start=4800 got=25 kept=25 total_collected=4445
+  page start=4825 got=25 kept=25 total_collected=4470
+  page start=4850 got=25 kept=25 total_collected=4495
+  page start=4875 got=25 kept=25 total_collected=4520
+  page start=4900 got=25 kept=25 total_collected=4545
+  page start=4925 got=25 kept=22 total_collected=4567
+  page start=4950 got=25 kept=25 total_collected=4592
+  page start=4975 got=25 kept=22 total_collected=4614
+Scopus HTTP 400: {"service-error":{"status":{"statusCode":"INVALID_INPUT","statusText":"Exceeds the number of search results"}}}
+exit=1
+
+======================================================================
+[3/10] search_springer.py
+command: C:\Users\user\anaconda3\python.exe C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\scripts\search_springer.py --outdir results_5yr --max-results 0
+----------------------------------------------------------------------
+Using API key from: $SPRINGER_META_API_KEY
+Stripped premium-only year filter from query: ['AND year:2021-2026'] (applying year range client-side instead)
+Query source: C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\query\20260609_124351.txt
+Query: (( "metaverse*" OR "post-metaverse" OR "post metaverse" OR "next-generation metaverse" OR "immersive internet" OR "spatial internet" OR "virtual universe" ) NOT ( "6G" OR "5G" OR "beamforming" OR "MIMO" OR "spectral efficiency" OR "intrusion detection" OR "DDoS" OR "physical layer security" OR "surgical" OR "dental" OR "nursing" OR "radiology" ))
+Endpoint: meta_v1 (https://api.springernature.com/meta/v1/json)
+Client-side year filter: 2021-2026
+Page size: 25   Output: C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\results_5yr\springer.csv
+Total results reported by Springer: 11076
+  page s=1 got=25 kept=25 skipped_year=0 total_collected=25
+  page s=26 got=25 kept=25 skipped_year=0 total_collected=50
+  page s=51 got=25 kept=25 skipped_year=0 total_collected=75
+  page s=76 got=25 kept=25 skipped_year=0 total_collected=100
+  page s=101 got=25 kept=25 skipped_year=0 total_collected=125
+  page s=126 got=25 kept=25 skipped_year=0 total_collected=150
+  page s=151 got=25 kept=25 skipped_year=0 total_collected=175
+  page s=176 got=25 kept=25 skipped_year=0 total_collected=200
+  page s=201 got=25 kept=25 skipped_year=0 total_collected=225
+  page s=226 got=25 kept=25 skipped_year=0 total_collected=250
+  page s=251 got=25 kept=25 skipped_year=0 total_collected=275
+  page s=276 got=25 kept=25 skipped_year=0 total_collected=300
+  page s=301 got=25 kept=25 skipped_year=0 total_collected=325
+  page s=326 got=25 kept=25 skipped_year=0 total_collected=350
+  page s=351 got=25 kept=25 skipped_year=0 total_collected=375
+  page s=376 got=25 kept=25 skipped_year=0 total_collected=400
+  page s=401 got=25 kept=25 skipped_year=0 total_collected=425
+  page s=426 got=25 kept=25 skipped_year=0 total_collected=450
+  page s=451 got=25 kept=25 skipped_year=0 total_collected=475
+  page s=476 got=25 kept=25 skipped_year=0 total_collected=500
+  page s=501 got=25 kept=25 skipped_year=0 total_collected=525
+  page s=526 got=25 kept=25 skipped_year=0 total_collected=550
+  page s=551 got=25 kept=25 skipped_year=0 total_collected=575
+  page s=576 got=25 kept=25 skipped_year=0 total_collected=600
+  page s=601 got=25 kept=25 skipped_year=0 total_collected=625
+  page s=626 got=25 kept=25 skipped_year=0 total_collected=650
+  page s=651 got=25 kept=25 skipped_year=0 total_collected=675
+  page s=676 got=25 kept=25 skipped_year=0 total_collected=700
+  page s=701 got=25 kept=25 skipped_year=0 total_collected=725
+  page s=726 got=25 kept=25 skipped_year=0 total_collected=750
+  page s=751 got=25 kept=25 skipped_year=0 total_collected=775
+  page s=776 got=25 kept=25 skipped_year=0 total_collected=800
+  page s=801 got=25 kept=25 skipped_year=0 total_collected=825
+  page s=826 got=25 kept=25 skipped_year=0 total_collected=850
+  page s=851 got=25 kept=25 skipped_year=0 total_collected=875
+  page s=876 got=25 kept=25 skipped_year=0 total_collected=900
+  page s=901 got=25 kept=25 skipped_year=0 total_collected=925
+  page s=926 got=25 kept=25 skipped_year=0 total_collected=950
+  page s=951 got=25 kept=25 skipped_year=0 total_collected=975
+  page s=976 got=25 kept=25 skipped_year=0 total_collected=1000
+  page s=1001 got=25 kept=25 skipped_year=0 total_collected=1025
+  page s=1026 got=25 kept=25 skipped_year=0 total_collected=1050
+  page s=1051 got=25 kept=25 skipped_year=0 total_collected=1075
+  page s=1076 got=25 kept=25 skipped_year=0 total_collected=1100
+  page s=1101 got=25 kept=25 skipped_year=0 total_collected=1125
+  page s=1126 got=25 kept=25 skipped_year=0 total_collected=1150
+  page s=1151 got=25 kept=25 skipped_year=0 total_collected=1175
+  page s=1176 got=25 kept=25 skipped_year=0 total_collected=1200
+  page s=1201 got=25 kept=25 skipped_year=0 total_collected=1225
+  page s=1226 got=25 kept=25 skipped_year=0 total_collected=1250
+  page s=1251 got=25 kept=25 skipped_year=0 total_collected=1275
+  page s=1276 got=25 kept=25 skipped_year=0 total_collected=1300
+  page s=1301 got=25 kept=25 skipped_year=0 total_collected=1325
+  page s=1326 got=25 kept=25 skipped_year=0 total_collected=1350
+  page s=1351 got=25 kept=25 skipped_year=0 total_collected=1375
+  page s=1376 got=25 kept=25 skipped_year=0 total_collected=1400
+  page s=1401 got=25 kept=25 skipped_year=0 total_collected=1425
+  page s=1426 got=25 kept=25 skipped_year=0 total_collected=1450
+  page s=1451 got=25 kept=25 skipped_year=0 total_collected=1475
+  page s=1476 got=25 kept=25 skipped_year=0 total_collected=1500
+  page s=1501 got=25 kept=25 skipped_year=0 total_collected=1525
+  page s=1526 got=25 kept=25 skipped_year=0 total_collected=1550
+  page s=1551 got=25 kept=25 skipped_year=0 total_collected=1575
+  page s=1576 got=25 kept=25 skipped_year=0 total_collected=1600
+  page s=1601 got=25 kept=25 skipped_year=0 total_collected=1625
+  page s=1626 got=25 kept=25 skipped_year=0 total_collected=1650
+  page s=1651 got=25 kept=25 skipped_year=0 total_collected=1675
+  page s=1676 got=25 kept=25 skipped_year=0 total_collected=1700
+  page s=1701 got=25 kept=25 skipped_year=0 total_collected=1725
+  page s=1726 got=25 kept=25 skipped_year=0 total_collected=1750
+  page s=1751 got=25 kept=25 skipped_year=0 total_collected=1775
+  page s=1776 got=25 kept=25 skipped_year=0 total_collected=1800
+  page s=1801 got=25 kept=25 skipped_year=0 total_collected=1825
+  page s=1826 got=25 kept=25 skipped_year=0 total_collected=1850
+  page s=1851 got=25 kept=25 skipped_year=0 total_collected=1875
+  page s=1876 got=25 kept=25 skipped_year=0 total_collected=1900
+  page s=1901 got=25 kept=25 skipped_year=0 total_collected=1925
+  page s=1926 got=25 kept=25 skipped_year=0 total_collected=1950
+  page s=1951 got=25 kept=25 skipped_year=0 total_collected=1975
+  page s=1976 got=25 kept=25 skipped_year=0 total_collected=2000
+  page s=2001 got=25 kept=25 skipped_year=0 total_collected=2025
+  page s=2026 got=25 kept=25 skipped_year=0 total_collected=2050
+  page s=2051 got=25 kept=25 skipped_year=0 total_collected=2075
+  page s=2076 got=25 kept=25 skipped_year=0 total_collected=2100
+  page s=2101 got=25 kept=25 skipped_year=0 total_collected=2125
+  page s=2126 got=25 kept=25 skipped_year=0 total_collected=2150
+  page s=2151 got=25 kept=25 skipped_year=0 total_collected=2175
+  page s=2176 got=25 kept=25 skipped_year=0 total_collected=2200
+  page s=2201 got=25 kept=25 skipped_year=0 total_collected=2225
+  page s=2226 got=25 kept=25 skipped_year=0 total_collected=2250
+  page s=2251 got=25 kept=25 skipped_year=0 total_collected=2275
+  page s=2276 got=25 kept=25 skipped_year=0 total_collected=2300
+  page s=2301 got=25 kept=25 skipped_year=0 total_collected=2325
+  page s=2326 got=25 kept=25 skipped_year=0 total_collected=2350
+  page s=2351 got=25 kept=25 skipped_year=0 total_collected=2375
+  page s=2376 got=25 kept=25 skipped_year=0 total_collected=2400
+  page s=2401 got=25 kept=25 skipped_year=0 total_collected=2425
+  page s=2426 got=25 kept=25 skipped_year=0 total_collected=2450
+  page s=2451 got=25 kept=25 skipped_year=0 total_collected=2475
+  page s=2476 got=25 kept=25 skipped_year=0 total_collected=2500
+  page s=2501 got=25 kept=25 skipped_year=0 total_collected=2525
+  page s=2526 got=25 kept=25 skipped_year=0 total_collected=2550
+  page s=2551 got=25 kept=25 skipped_year=0 total_collected=2575
+  page s=2576 got=25 kept=25 skipped_year=0 total_collected=2600
+  page s=2601 got=25 kept=25 skipped_year=0 total_collected=2625
+  page s=2626 got=25 kept=25 skipped_year=0 total_collected=2650
+  page s=2651 got=25 kept=25 skipped_year=0 total_collected=2675
+  page s=2676 got=25 kept=25 skipped_year=0 total_collected=2700
+  page s=2701 got=25 kept=25 skipped_year=0 total_collected=2725
+  page s=2726 got=25 kept=25 skipped_year=0 total_collected=2750
+  page s=2751 got=25 kept=25 skipped_year=0 total_collected=2775
+  page s=2776 got=25 kept=25 skipped_year=0 total_collected=2800
+  page s=2801 got=25 kept=25 skipped_year=0 total_collected=2825
+  page s=2826 got=25 kept=25 skipped_year=0 total_collected=2850
+  page s=2851 got=25 kept=25 skipped_year=0 total_collected=2875
+  page s=2876 got=25 kept=25 skipped_year=0 total_collected=2900
+  page s=2901 got=25 kept=25 skipped_year=0 total_collected=2925
+  page s=2926 got=25 kept=25 skipped_year=0 total_collected=2950
+  page s=2951 got=25 kept=25 skipped_year=0 total_collected=2975
+  page s=2976 got=25 kept=25 skipped_year=0 total_collected=3000
+  page s=3001 got=25 kept=25 skipped_year=0 total_collected=3025
+  page s=3026 got=25 kept=25 skipped_year=0 total_collected=3050
+  page s=3051 got=25 kept=25 skipped_year=0 total_collected=3075
+  page s=3076 got=25 kept=25 skipped_year=0 total_collected=3100
+  page s=3101 got=25 kept=25 skipped_year=0 total_collected=3125
+  page s=3126 got=25 kept=25 skipped_year=0 total_collected=3150
+  page s=3151 got=25 kept=25 skipped_year=0 total_collected=3175
+  page s=3176 got=25 kept=25 skipped_year=0 total_collected=3200
+  page s=3201 got=25 kept=25 skipped_year=0 total_collected=3225
+  page s=3226 got=25 kept=25 skipped_year=0 total_collected=3250
+  page s=3251 got=25 kept=25 skipped_year=0 total_collected=3275
+  page s=3276 got=25 kept=25 skipped_year=0 total_collected=3300
+  page s=3301 got=25 kept=25 skipped_year=0 total_collected=3325
+  page s=3326 got=25 kept=25 skipped_year=0 total_collected=3350
+  page s=3351 got=25 kept=25 skipped_year=0 total_collected=3375
+  page s=3376 got=25 kept=25 skipped_year=0 total_collected=3400
+  page s=3401 got=25 kept=25 skipped_year=0 total_collected=3425
+  page s=3426 got=25 kept=25 skipped_year=0 total_collected=3450
+  page s=3451 got=25 kept=25 skipped_year=0 total_collected=3475
+  page s=3476 got=25 kept=25 skipped_year=0 total_collected=3500
+  page s=3501 got=25 kept=25 skipped_year=0 total_collected=3525
+  page s=3526 got=25 kept=25 skipped_year=0 total_collected=3550
+  page s=3551 got=25 kept=25 skipped_year=0 total_collected=3575
+  page s=3576 got=25 kept=25 skipped_year=0 total_collected=3600
+  page s=3601 got=25 kept=25 skipped_year=0 total_collected=3625
+  page s=3626 got=25 kept=25 skipped_year=0 total_collected=3650
+  page s=3651 got=25 kept=25 skipped_year=0 total_collected=3675
+  page s=3676 got=25 kept=25 skipped_year=0 total_collected=3700
+  page s=3701 got=25 kept=25 skipped_year=0 total_collected=3725
+  page s=3726 got=25 kept=25 skipped_year=0 total_collected=3750
+  page s=3751 got=25 kept=25 skipped_year=0 total_collected=3775
+  page s=3776 got=25 kept=25 skipped_year=0 total_collected=3800
+  page s=3801 got=25 kept=25 skipped_year=0 total_collected=3825
+  page s=3826 got=25 kept=25 skipped_year=0 total_collected=3850
+  page s=3851 got=25 kept=25 skipped_year=0 total_collected=3875
+  page s=3876 got=25 kept=25 skipped_year=0 total_collected=3900
+  page s=3901 got=25 kept=25 skipped_year=0 total_collected=3925
+  page s=3926 got=25 kept=25 skipped_year=0 total_collected=3950
+  page s=3951 got=25 kept=25 skipped_year=0 total_collected=3975
+  page s=3976 got=25 kept=25 skipped_year=0 total_collected=4000
+  page s=4001 got=25 kept=25 skipped_year=0 total_collected=4025
+  page s=4026 got=25 kept=25 skipped_year=0 total_collected=4050
+  page s=4051 got=25 kept=25 skipped_year=0 total_collected=4075
+  page s=4076 got=25 kept=25 skipped_year=0 total_collected=4100
+  page s=4101 got=25 kept=25 skipped_year=0 total_collected=4125
+  page s=4126 got=25 kept=25 skipped_year=0 total_collected=4150
+  page s=4151 got=25 kept=25 skipped_year=0 total_collected=4175
+  page s=4176 got=25 kept=25 skipped_year=0 total_collected=4200
+  page s=4201 got=25 kept=25 skipped_year=0 total_collected=4225
+  page s=4226 got=25 kept=25 skipped_year=0 total_collected=4250
+  page s=4251 got=25 kept=25 skipped_year=0 total_collected=4275
+  page s=4276 got=25 kept=25 skipped_year=0 total_collected=4300
+  page s=4301 got=25 kept=25 skipped_year=0 total_collected=4325
+  page s=4326 got=25 kept=25 skipped_year=0 total_collected=4350
+  page s=4351 got=25 kept=25 skipped_year=0 total_collected=4375
+  page s=4376 got=25 kept=25 skipped_year=0 total_collected=4400
+  page s=4401 got=25 kept=25 skipped_year=0 total_collected=4425
+  page s=4426 got=25 kept=25 skipped_year=0 total_collected=4450
+  page s=4451 got=25 kept=25 skipped_year=0 total_collected=4475
+  page s=4476 got=25 kept=25 skipped_year=0 total_collected=4500
+  page s=4501 got=25 kept=25 skipped_year=0 total_collected=4525
+  page s=4526 got=25 kept=25 skipped_year=0 total_collected=4550
+  page s=4551 got=25 kept=25 skipped_year=0 total_collected=4575
+  page s=4576 got=25 kept=25 skipped_year=0 total_collected=4600
+  page s=4601 got=25 kept=25 skipped_year=0 total_collected=4625
+  page s=4626 got=25 kept=25 skipped_year=0 total_collected=4650
+  page s=4651 got=25 kept=25 skipped_year=0 total_collected=4675
+  page s=4676 got=25 kept=25 skipped_year=0 total_collected=4700
+  page s=4701 got=25 kept=25 skipped_year=0 total_collected=4725
+  page s=4726 got=25 kept=25 skipped_year=0 total_collected=4750
+  page s=4751 got=25 kept=25 skipped_year=0 total_collected=4775
+  page s=4776 got=25 kept=25 skipped_year=0 total_collected=4800
+  page s=4801 got=25 kept=25 skipped_year=0 total_collected=4825
+  page s=4826 got=25 kept=25 skipped_year=0 total_collected=4850
+  page s=4851 got=25 kept=25 skipped_year=0 total_collected=4875
+  page s=4876 got=25 kept=25 skipped_year=0 total_collected=4900
+  page s=4901 got=25 kept=25 skipped_year=0 total_collected=4925
+  page s=4926 got=25 kept=25 skipped_year=0 total_collected=4950
+  page s=4951 got=25 kept=25 skipped_year=0 total_collected=4975
+  page s=4976 got=25 kept=25 skipped_year=0 total_collected=5000
+  page s=5001 got=25 kept=25 skipped_year=0 total_collected=5025
+  page s=5026 got=25 kept=25 skipped_year=0 total_collected=5050
+  page s=5051 got=25 kept=25 skipped_year=0 total_collected=5075
+  page s=5076 got=25 kept=25 skipped_year=0 total_collected=5100
+  page s=5101 got=25 kept=25 skipped_year=0 total_collected=5125
+  page s=5126 got=25 kept=25 skipped_year=0 total_collected=5150
+  page s=5151 got=25 kept=25 skipped_year=0 total_collected=5175
+  page s=5176 got=25 kept=25 skipped_year=0 total_collected=5200
+  page s=5201 got=25 kept=25 skipped_year=0 total_collected=5225
+  page s=5226 got=25 kept=25 skipped_year=0 total_collected=5250
+  page s=5251 got=25 kept=25 skipped_year=0 total_collected=5275
+  page s=5276 got=25 kept=25 skipped_year=0 total_collected=5300
+  page s=5301 got=25 kept=25 skipped_year=0 total_collected=5325
+  page s=5326 got=25 kept=25 skipped_year=0 total_collected=5350
+  page s=5351 got=25 kept=25 skipped_year=0 total_collected=5375
+  page s=5376 got=25 kept=25 skipped_year=0 total_collected=5400
+  page s=5401 got=25 kept=25 skipped_year=0 total_collected=5425
+  page s=5426 got=25 kept=25 skipped_year=0 total_collected=5450
+  page s=5451 got=25 kept=25 skipped_year=0 total_collected=5475
+  page s=5476 got=25 kept=25 skipped_year=0 total_collected=5500
+  page s=5501 got=25 kept=25 skipped_year=0 total_collected=5525
+  page s=5526 got=25 kept=25 skipped_year=0 total_collected=5550
+  page s=5551 got=25 kept=25 skipped_year=0 total_collected=5575
+  page s=5576 got=25 kept=25 skipped_year=0 total_collected=5600
+  page s=5601 got=25 kept=25 skipped_year=0 total_collected=5625
+  page s=5626 got=25 kept=25 skipped_year=0 total_collected=5650
+  page s=5651 got=25 kept=25 skipped_year=0 total_collected=5675
+  page s=5676 got=25 kept=25 skipped_year=0 total_collected=5700
+  page s=5701 got=25 kept=25 skipped_year=0 total_collected=5725
+  page s=5726 got=25 kept=25 skipped_year=0 total_collected=5750
+  page s=5751 got=25 kept=25 skipped_year=0 total_collected=5775
+  page s=5776 got=25 kept=25 skipped_year=0 total_collected=5800
+  page s=5801 got=25 kept=25 skipped_year=0 total_collected=5825
+  page s=5826 got=25 kept=25 skipped_year=0 total_collected=5850
+  page s=5851 got=25 kept=25 skipped_year=0 total_collected=5875
+  page s=5876 got=25 kept=25 skipped_year=0 total_collected=5900
+  page s=5901 got=25 kept=25 skipped_year=0 total_collected=5925
+  page s=5926 got=25 kept=25 skipped_year=0 total_collected=5950
+  page s=5951 got=25 kept=25 skipped_year=0 total_collected=5975
+  page s=5976 got=25 kept=25 skipped_year=0 total_collected=6000
+  page s=6001 got=25 kept=25 skipped_year=0 total_collected=6025
+  page s=6026 got=25 kept=25 skipped_year=0 total_collected=6050
+  page s=6051 got=25 kept=25 skipped_year=0 total_collected=6075
+  page s=6076 got=25 kept=25 skipped_year=0 total_collected=6100
+  page s=6101 got=25 kept=25 skipped_year=0 total_collected=6125
+  page s=6126 got=25 kept=25 skipped_year=0 total_collected=6150
+  page s=6151 got=25 kept=25 skipped_year=0 total_collected=6175
+  page s=6176 got=25 kept=25 skipped_year=0 total_collected=6200
+  page s=6201 got=25 kept=25 skipped_year=0 total_collected=6225
+  page s=6226 got=25 kept=25 skipped_year=0 total_collected=6250
+  page s=6251 got=25 kept=25 skipped_year=0 total_collected=6275
+  page s=6276 got=25 kept=25 skipped_year=0 total_collected=6300
+  page s=6301 got=25 kept=25 skipped_year=0 total_collected=6325
+  page s=6326 got=25 kept=25 skipped_year=0 total_collected=6350
+  page s=6351 got=25 kept=25 skipped_year=0 total_collected=6375
+  page s=6376 got=25 kept=25 skipped_year=0 total_collected=6400
+  page s=6401 got=25 kept=25 skipped_year=0 total_collected=6425
+  page s=6426 got=25 kept=25 skipped_year=0 total_collected=6450
+  page s=6451 got=25 kept=25 skipped_year=0 total_collected=6475
+  page s=6476 got=25 kept=25 skipped_year=0 total_collected=6500
+  page s=6501 got=25 kept=25 skipped_year=0 total_collected=6525
+  page s=6526 got=25 kept=25 skipped_year=0 total_collected=6550
+  page s=6551 got=25 kept=25 skipped_year=0 total_collected=6575
+  page s=6576 got=25 kept=25 skipped_year=0 total_collected=6600
+  page s=6601 got=25 kept=25 skipped_year=0 total_collected=6625
+  page s=6626 got=25 kept=25 skipped_year=0 total_collected=6650
+  page s=6651 got=25 kept=25 skipped_year=0 total_collected=6675
+  page s=6676 got=25 kept=25 skipped_year=0 total_collected=6700
+  page s=6701 got=25 kept=25 skipped_year=0 total_collected=6725
+  page s=6726 got=25 kept=25 skipped_year=0 total_collected=6750
+  page s=6751 got=25 kept=25 skipped_year=0 total_collected=6775
+  page s=6776 got=25 kept=25 skipped_year=0 total_collected=6800
+  page s=6801 got=25 kept=25 skipped_year=0 total_collected=6825
+  page s=6826 got=25 kept=25 skipped_year=0 total_collected=6850
+  page s=6851 got=25 kept=25 skipped_year=0 total_collected=6875
+  page s=6876 got=25 kept=25 skipped_year=0 total_collected=6900
+  page s=6901 got=25 kept=25 skipped_year=0 total_collected=6925
+  page s=6926 got=25 kept=25 skipped_year=0 total_collected=6950
+  page s=6951 got=25 kept=25 skipped_year=0 total_collected=6975
+  page s=6976 got=25 kept=25 skipped_year=0 total_collected=7000
+  page s=7001 got=25 kept=25 skipped_year=0 total_collected=7025
+  page s=7026 got=25 kept=25 skipped_year=0 total_collected=7050
+  page s=7051 got=25 kept=25 skipped_year=0 total_collected=7075
+  page s=7076 got=25 kept=25 skipped_year=0 total_collected=7100
+  page s=7101 got=25 kept=25 skipped_year=0 total_collected=7125
+  page s=7126 got=25 kept=25 skipped_year=0 total_collected=7150
+  page s=7151 got=25 kept=25 skipped_year=0 total_collected=7175
+  page s=7176 got=25 kept=25 skipped_year=0 total_collected=7200
+  page s=7201 got=25 kept=25 skipped_year=0 total_collected=7225
+  page s=7226 got=25 kept=25 skipped_year=0 total_collected=7250
+  page s=7251 got=25 kept=25 skipped_year=0 total_collected=7275
+  page s=7276 got=25 kept=25 skipped_year=0 total_collected=7300
+  page s=7301 got=25 kept=25 skipped_year=0 total_collected=7325
+  page s=7326 got=25 kept=25 skipped_year=0 total_collected=7350
+  page s=7351 got=25 kept=25 skipped_year=0 total_collected=7375
+  page s=7376 got=25 kept=25 skipped_year=0 total_collected=7400
+  page s=7401 got=25 kept=25 skipped_year=0 total_collected=7425
+  page s=7426 got=25 kept=25 skipped_year=0 total_collected=7450
+  page s=7451 got=25 kept=25 skipped_year=0 total_collected=7475
+  page s=7476 got=25 kept=25 skipped_year=0 total_collected=7500
+  page s=7501 got=25 kept=25 skipped_year=0 total_collected=7525
+  page s=7526 got=25 kept=25 skipped_year=0 total_collected=7550
+  page s=7551 got=25 kept=25 skipped_year=0 total_collected=7575
+  page s=7576 got=25 kept=25 skipped_year=0 total_collected=7600
+  page s=7601 got=25 kept=25 skipped_year=0 total_collected=7625
+  page s=7626 got=25 kept=25 skipped_year=0 total_collected=7650
+  page s=7651 got=25 kept=25 skipped_year=0 total_collected=7675
+  page s=7676 got=25 kept=25 skipped_year=0 total_collected=7700
+  page s=7701 got=25 kept=25 skipped_year=0 total_collected=7725
+  page s=7726 got=25 kept=25 skipped_year=0 total_collected=7750
+  page s=7751 got=25 kept=25 skipped_year=0 total_collected=7775
+  page s=7776 got=25 kept=25 skipped_year=0 total_collected=7800
+  page s=7801 got=25 kept=25 skipped_year=0 total_collected=7825
+  page s=7826 got=25 kept=25 skipped_year=0 total_collected=7850
+  page s=7851 got=25 kept=25 skipped_year=0 total_collected=7875
+  page s=7876 got=25 kept=25 skipped_year=0 total_collected=7900
+  page s=7901 got=25 kept=25 skipped_year=0 total_collected=7925
+  page s=7926 got=25 kept=25 skipped_year=0 total_collected=7950
+  page s=7951 got=25 kept=25 skipped_year=0 total_collected=7975
+  page s=7976 got=25 kept=25 skipped_year=0 total_collected=8000
+  page s=8001 got=25 kept=25 skipped_year=0 total_collected=8025
+  page s=8026 got=25 kept=25 skipped_year=0 total_collected=8050
+  page s=8051 got=25 kept=25 skipped_year=0 total_collected=8075
+  page s=8076 got=25 kept=25 skipped_year=0 total_collected=8100
+  page s=8101 got=25 kept=25 skipped_year=0 total_collected=8125
+  page s=8126 got=25 kept=25 skipped_year=0 total_collected=8150
+  page s=8151 got=25 kept=25 skipped_year=0 total_collected=8175
+  page s=8176 got=25 kept=25 skipped_year=0 total_collected=8200
+  page s=8201 got=25 kept=25 skipped_year=0 total_collected=8225
+  page s=8226 got=25 kept=25 skipped_year=0 total_collected=8250
+  page s=8251 got=25 kept=25 skipped_year=0 total_collected=8275
+  page s=8276 got=25 kept=25 skipped_year=0 total_collected=8300
+  page s=8301 got=25 kept=25 skipped_year=0 total_collected=8325
+  page s=8326 got=25 kept=25 skipped_year=0 total_collected=8350
+  page s=8351 got=25 kept=25 skipped_year=0 total_collected=8375
+  page s=8376 got=25 kept=25 skipped_year=0 total_collected=8400
+  page s=8401 got=25 kept=25 skipped_year=0 total_collected=8425
+  page s=8426 got=25 kept=25 skipped_year=0 total_collected=8450
+  page s=8451 got=25 kept=25 skipped_year=0 total_collected=8475
+  page s=8476 got=25 kept=25 skipped_year=0 total_collected=8500
+  page s=8501 got=25 kept=25 skipped_year=0 total_collected=8525
+  page s=8526 got=25 kept=25 skipped_year=0 total_collected=8550
+  page s=8551 got=25 kept=25 skipped_year=0 total_collected=8575
+  page s=8576 got=25 kept=25 skipped_year=0 total_collected=8600
+  page s=8601 got=25 kept=25 skipped_year=0 total_collected=8625
+  page s=8626 got=25 kept=25 skipped_year=0 total_collected=8650
+  page s=8651 got=25 kept=25 skipped_year=0 total_collected=8675
+  page s=8676 got=25 kept=25 skipped_year=0 total_collected=8700
+  page s=8701 got=25 kept=25 skipped_year=0 total_collected=8725
+  page s=8726 got=25 kept=25 skipped_year=0 total_collected=8750
+  page s=8751 got=25 kept=25 skipped_year=0 total_collected=8775
+  page s=8776 got=25 kept=25 skipped_year=0 total_collected=8800
+  page s=8801 got=25 kept=25 skipped_year=0 total_collected=8825
+  page s=8826 got=25 kept=25 skipped_year=0 total_collected=8850
+  page s=8851 got=25 kept=25 skipped_year=0 total_collected=8875
+  page s=8876 got=25 kept=25 skipped_year=0 total_collected=8900
+  page s=8901 got=25 kept=25 skipped_year=0 total_collected=8925
+  page s=8926 got=25 kept=25 skipped_year=0 total_collected=8950
+  page s=8951 got=25 kept=25 skipped_year=0 total_collected=8975
+  page s=8976 got=25 kept=25 skipped_year=0 total_collected=9000
+  page s=9001 got=25 kept=25 skipped_year=0 total_collected=9025
+  page s=9026 got=25 kept=25 skipped_year=0 total_collected=9050
+  page s=9051 got=25 kept=25 skipped_year=0 total_collected=9075
+  page s=9076 got=25 kept=25 skipped_year=0 total_collected=9100
+  page s=9101 got=25 kept=25 skipped_year=0 total_collected=9125
+  page s=9126 got=25 kept=25 skipped_year=0 total_collected=9150
+  page s=9151 got=25 kept=25 skipped_year=0 total_collected=9175
+  page s=9176 got=25 kept=25 skipped_year=0 total_collected=9200
+  page s=9201 got=25 kept=25 skipped_year=0 total_collected=9225
+  page s=9226 got=25 kept=25 skipped_year=0 total_collected=9250
+  page s=9251 got=25 kept=25 skipped_year=0 total_collected=9275
+  page s=9276 got=25 kept=25 skipped_year=0 total_collected=9300
+  page s=9301 got=25 kept=25 skipped_year=0 total_collected=9325
+  page s=9326 got=25 kept=25 skipped_year=0 total_collected=9350
+  page s=9351 got=25 kept=25 skipped_year=0 total_collected=9375
+  page s=9376 got=25 kept=25 skipped_year=0 total_collected=9400
+  page s=9401 got=25 kept=25 skipped_year=0 total_collected=9425
+  page s=9426 got=25 kept=25 skipped_year=0 total_collected=9450
+  page s=9451 got=25 kept=25 skipped_year=0 total_collected=9475
+  page s=9476 got=25 kept=25 skipped_year=0 total_collected=9500
+  page s=9501 got=25 kept=25 skipped_year=0 total_collected=9525
+  page s=9526 got=25 kept=25 skipped_year=0 total_collected=9550
+  page s=9551 got=25 kept=25 skipped_year=0 total_collected=9575
+  page s=9576 got=25 kept=25 skipped_year=0 total_collected=9600
+  page s=9601 got=25 kept=25 skipped_year=0 total_collected=9625
+  page s=9626 got=25 kept=25 skipped_year=0 total_collected=9650
+  page s=9651 got=25 kept=25 skipped_year=0 total_collected=9675
+  page s=9676 got=25 kept=25 skipped_year=0 total_collected=9700
+  page s=9701 got=25 kept=25 skipped_year=0 total_collected=9725
+  page s=9726 got=25 kept=25 skipped_year=0 total_collected=9750
+  page s=9751 got=25 kept=25 skipped_year=0 total_collected=9775
+  page s=9776 got=25 kept=25 skipped_year=0 total_collected=9800
+  page s=9801 got=25 kept=25 skipped_year=0 total_collected=9825
+  page s=9826 got=25 kept=25 skipped_year=0 total_collected=9850
+  page s=9851 got=25 kept=25 skipped_year=0 total_collected=9875
+  page s=9876 got=25 kept=25 skipped_year=0 total_collected=9900
+  page s=9901 got=25 kept=25 skipped_year=0 total_collected=9925
+  page s=9926 got=25 kept=25 skipped_year=0 total_collected=9950
+  page s=9951 got=25 kept=25 skipped_year=0 total_collected=9975
+  page s=9976 got=25 kept=25 skipped_year=0 total_collected=10000
+  page s=10001 got=25 kept=25 skipped_year=0 total_collected=10025
+  page s=10026 got=25 kept=25 skipped_year=0 total_collected=10050
+  page s=10051 got=25 kept=25 skipped_year=0 total_collected=10075
+  page s=10076 got=25 kept=25 skipped_year=0 total_collected=10100
+  page s=10101 got=25 kept=25 skipped_year=0 total_collected=10125
+  page s=10126 got=25 kept=25 skipped_year=0 total_collected=10150
+  page s=10151 got=25 kept=25 skipped_year=0 total_collected=10175
+  page s=10176 got=25 kept=25 skipped_year=0 total_collected=10200
+  page s=10201 got=25 kept=25 skipped_year=0 total_collected=10225
+  page s=10226 got=25 kept=24 skipped_year=1 total_collected=10249
+  page s=10251 got=25 kept=0 skipped_year=25 total_collected=10249
+  page s=10276 got=25 kept=0 skipped_year=25 total_collected=10249
+  page s=10301 got=25 kept=0 skipped_year=25 total_collected=10249
+  page s=10326 got=25 kept=0 skipped_year=25 total_collected=10249
+  page s=10351 got=25 kept=0 skipped_year=25 total_collected=10249
+  page s=10376 got=25 kept=0 skipped_year=25 total_collected=10249
+  page s=10401 got=25 kept=0 skipped_year=25 total_collected=10249
+  page s=10426 got=25 kept=0 skipped_year=25 total_collected=10249
+  page s=10451 got=25 kept=0 skipped_year=25 total_collected=10249
+  page s=10476 got=25 kept=0 skipped_year=25 total_collected=10249
+  page s=10501 got=25 kept=0 skipped_year=25 total_collected=10249
+  page s=10526 got=25 kept=0 skipped_year=25 total_collected=10249
+  page s=10551 got=25 kept=0 skipped_year=25 total_collected=10249
+  page s=10576 got=25 kept=0 skipped_year=25 total_collected=10249
+  page s=10601 got=25 kept=0 skipped_year=25 total_collected=10249
+  page s=10626 got=25 kept=0 skipped_year=25 total_collected=10249
+  page s=10651 got=25 kept=0 skipped_year=25 total_collected=10249
+  page s=10676 got=25 kept=0 skipped_year=25 total_collected=10249
+  page s=10701 got=25 kept=0 skipped_year=25 total_collected=10249
+  page s=10726 got=25 kept=0 skipped_year=25 total_collected=10249
+  page s=10751 got=25 kept=0 skipped_year=25 total_collected=10249
+  page s=10776 got=25 kept=0 skipped_year=25 total_collected=10249
+  page s=10801 got=25 kept=0 skipped_year=25 total_collected=10249
+  page s=10826 got=25 kept=0 skipped_year=25 total_collected=10249
+  page s=10851 got=25 kept=0 skipped_year=25 total_collected=10249
+  page s=10876 got=25 kept=0 skipped_year=25 total_collected=10249
+  page s=10901 got=25 kept=0 skipped_year=25 total_collected=10249
+  page s=10926 got=25 kept=0 skipped_year=25 total_collected=10249
+  page s=10951 got=25 kept=0 skipped_year=25 total_collected=10249
+  page s=10976 got=25 kept=0 skipped_year=25 total_collected=10249
+  page s=11001 got=25 kept=0 skipped_year=25 total_collected=10249
+  page s=11026 got=25 kept=0 skipped_year=25 total_collected=10249
+  page s=11051 got=25 kept=0 skipped_year=25 total_collected=10249
+  page s=11076 got=1 kept=0 skipped_year=1 total_collected=10249
+
+Wrote 10249 rows to C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\results_5yr\springer.csv
+exit=0
+
+======================================================================
+[4/10] search_crossref.py
+command: C:\Users\user\anaconda3\python.exe C:\Woojin\research\PostMetaverse\Academic-Paper-API-Call-tool-for-SLR\scripts\search_crossref.py --outdir results_5yr --max-results 0
+----------------------------------------------------------------------

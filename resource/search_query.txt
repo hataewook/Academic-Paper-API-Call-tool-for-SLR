@@ -12,6 +12,30 @@
   "spatial internet"
   OR
   "virtual universe"
+)
+NOT
+(
+  "6G"
   OR
-  "3D virtual environment*"
+  "5G"
+  OR
+  "beamforming"
+  OR
+  "MIMO"
+  OR
+  "spectral efficiency"
+  OR
+  "intrusion detection"
+  OR
+  "DDoS"
+  OR
+  "physical layer security"
+  OR
+  "surgical"
+  OR
+  "dental"
+  OR
+  "nursing"
+  OR
+  "radiology"
 )
